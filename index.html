@@ -1,1 +1,216 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kamfort Namangan - Qurilish Mollari va Uskunalar Ijarasi</title>
+    <style>
+        :root {
+            --primary: #1e293b;
+            --accent: #f59e0b;
+            --accent-hover: #d97706;
+            --bg: #f8fafc;
+            --text: #0f172a;
+            --success: #16a34a;
+            --danger: #dc2626;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); }
+        
+        /* Header & Nav */
+        header {
+            background-color: var(--primary);
+            color: #fff;
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .logo { font-size: 24px; font-weight: 800; color: var(--accent); letter-spacing: 0.5px; }
+        nav { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+        nav a, nav button {
+            color: #fff; text-decoration: none; font-weight: 500;
+            background: none; border: none; cursor: pointer; font-size: 15px;
+        }
+        nav a:hover, nav button:hover { color: var(--accent); }
+        .cart-btn {
+            background-color: var(--accent) !important;
+            color: var(--primary) !important;
+            padding: 8px 15px;
+            border-radius: 6px;
+            font-weight: bold !important;
+        }
 
+        /* Hero & Search */
+        .hero {
+            background: linear-gradient(rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.85)), url('https://unsplash.com') center/cover;
+            color: white; text-align: center; padding: 60px 20px;
+        }
+        .hero h1 { font-size: 34px; margin-bottom: 10px; }
+        .hero p { font-size: 17px; color: #cbd5e1; margin-bottom: 25px; }
+        .search-box { max-width: 500px; margin: 0 auto; display: flex; gap: 10px; }
+        .search-box input {
+            flex: 1; padding: 12px 15px; border-radius: 6px; border: none; font-size: 16px;
+        }
+
+        /* Container & Filters */
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        .filter-tabs { display: flex; gap: 10px; margin-bottom: 25px; flex-wrap: wrap; }
+        .tab {
+            padding: 10px 20px; border-radius: 6px; border: 1px solid #cbd5e1;
+            background: #fff; cursor: pointer; font-weight: 600; transition: 0.2s;
+        }
+        .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+        /* Grid & Cards */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+        .card {
+            background: #fff; border-radius: 10px; overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08); display: flex; flex-direction: column;
+            justify-content: space-between; transition: transform 0.2s;
+        }
+        .card:hover { transform: translateY(-4px); }
+        .card img { width: 100%; height: 190px; object-fit: cover; background: #e2e8f0; }
+        .badge {
+            position: absolute; top: 10px; left: 10px; background: var(--primary);
+            color: var(--accent); padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: bold;
+        }
+        .card-img-wrap { position: relative; }
+        .card-body { padding: 15px; display: flex; flex-direction: column; flex: 1; justify-content: space-between; }
+        .card-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+        .card-desc { font-size: 13px; color: #64748b; margin-bottom: 12px; }
+        .card-price { color: var(--success); font-size: 18px; font-weight: 800; margin-bottom: 12px; }
+        .btn {
+            width: 100%; padding: 10px; background: var(--accent); color: var(--primary);
+            border: none; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 15px;
+        }
+        .btn:hover { background: var(--accent-hover); color: #fff; }
+        .btn-danger { background: var(--danger); color: #fff; margin-top: 8px; }
+
+        /* Modals (Savatcha & Admin) */
+        .modal {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+            z-index: 200; justify-content: center; align-items: center; padding: 15px;
+        }
+        .modal-content {
+            background: #fff; width: 100%; max-width: 500px; border-radius: 10px;
+            padding: 25px; max-height: 90vh; overflow-y: auto; position: relative;
+        }
+        .close-btn {
+            position: absolute; top: 15px; right: 20px; font-size: 24px;
+            cursor: pointer; border: none; background: none;
+        }
+        .cart-item {
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid #e2e8f0; padding: 10px 0;
+        }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+        .form-group input, .form-group select {
+            width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px;
+        }
+
+        footer { background: var(--primary); color: #cbd5e1; text-align: center; padding: 25px; margin-top: 50px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">Kamfort Namangan</div>
+    <nav>
+        <a href="#katalog">Katalog</a>
+        <button onclick="openAdminModal()">Admin Panel</button>
+        <button class="cart-btn" onclick="openCartModal()">Savatcha (<span id="cart-count">0</span>)</button>
+    </nav>
+</header>
+
+<section class="hero">
+    <h1>Qurilish mollari va uskunalar ijarasi</h1>
+    <p>Namangan bo‘ylab tez yetkazib berish • Sifat kafolati • Qulay narxlar</p>
+    <div class="search-box">
+        <input type="text" id="search-input" placeholder="Mahsulot yoki uskuna qidirish..." onkeyup="renderItems()">
+    </div>
+</section>
+
+<div class="container" id="katalog">
+    <div class="filter-tabs">
+        <button class="tab active" onclick="setFilter('all', this)">Barchasi</button>
+        <button class="tab" onclick="setFilter('savdo', this)">Qurilish mollari</button>
+        <button class="tab" onclick="setFilter('ijara', this)">Uskunalar ijarasi</button>
+    </div>
+
+    <div class="grid" id="items-grid"></div>
+</div>
+
+<!-- Savatcha Modali -->
+<div class="modal" id="cart-modal">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal('cart-modal')">&times;</button>
+        <h2 style="margin-bottom: 15px;">Sizning savatchangiz</h2>
+        <div id="cart-items-list"></div>
+        <h3 style="margin: 15px 0;">Jami: <span id="cart-total">0</span> so‘m</h3>
+        
+        <div class="form-group">
+            <label>Ismingiz</label>
+            <input type="text" id="cust-name" placeholder="Ismingizni kiriting">
+        </div>
+        <div class="form-group">
+            <label>Telefon raqamingiz</label>
+            <input type="tel" id="cust-phone" value="+998 ">
+        </div>
+        <div class="form-group">
+            <label>Manzil (Namangan sh. / tuman)</label>
+            <input type="text" id="cust-address" placeholder="Yetkazib berish manzili">
+        </div>
+        <button class="btn" onclick="sendOrder()">Buyurtmani tasdiqlash</button>
+    </div>
+</div>
+
+<!-- Admin Panel Modali -->
+<div class="modal" id="admin-modal">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal('admin-modal')">&times;</button>
+        <h2 style="margin-bottom: 15px;">Yangi mahsulot qo‘shish</h2>
+        <div class="form-group">
+            <label>Bo‘lim</label>
+            <select id="new-type">
+                <option value="savdo">Qurilish mollari (Sotuv)</option>
+                <option value="ijara">Uskunalar ijarasi (Kunlik)</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Nomi</label>
+            <input type="text" id="new-title" placeholder="Masalan: Sement M-400">
+        </div>
+        <div class="form-group">
+            <label>Qisqacha ma'lumot</label>
+            <input type="text" id="new-desc" placeholder="Masalan: 50 kg qopda, yuqori sifat">
+        </div>
+        <div class="form-group">
+            <label>Narxi (faqat raqam yozing)</label>
+            <input type="number" id="new-price" placeholder="42000">
+        </div>
+        <div class="form-group">
+            <label>Rasm havolasi (URL)</label>
+            <input type="text" id="new-img" placeholder="https://...">
+        </div>
+        <button class="btn" onclick="addProduct()">Ro‘yxatga qo‘shish</button>
+        <button class="btn btn-danger" onclick="resetDefault()">Boshlang‘ich holatga qaytarish</button>
+    </div>
+</div>
+
+<footer>
+    <p>&copy; 2026 Kamfort Namangan - Qurilish Market va Ijara Markazi</p>
+    <p style="margin-top: 5px;">Aloqa: +998 90 123 45 67 | Namangan shahri</p>
+</footer>
+
+<script>
+    const defaultProducts = [
+        { id: 1, type: 'savdo', title: 'Sement M-400 (50 kg)', desc: 'Mustahkam poydevor va suvoq ishlari uchun', price: 42000, img: 'https://unsplash.com' },
+        { id: 2, type: 'savdo', title: 'Pishgan g‘isht (1 dona)', desc: 'Sifatli standart o‘lchamdagi pishgan g‘isht', price: 1300, img: 'https://unsplash.com' },
