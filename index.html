@@ -172,3 +172,23 @@ function saveP(){
   if(!n||!p)return alert('Nomi va narxini kiriting!');
   if(id){const idx=items.findIndex(x=>x.id==id);items[idx]={id:+id,t,n,p,i};}
   else{items.unshift({id:Date.now(),t,n,p,i});}
+
+localStorage.setItem('kn_p',JSON.stringify(items));draw();closeM('m-form');
+}
+function delP(id){if(confirm('O‘chirilsinmi?')){items=items.filter(x=>x.id!==id);localStorage.setItem('kn_p',JSON.stringify(items));draw();}}
+function addC(id){const p=items.find(x=>x.id===id),e=cart.find(x=>x.id===id);e?e.q++:cart.push({...p,q:1});updC();}
+function updC(){
+document.getElementById('c-count').innerText=cart.reduce((a,b)=>a+b.q,0);
+let tot=0,h='';
+cart.forEach((x,i)=>{tot+=x.p*x.q;h+=<div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0;border-bottom:1px solid #eee;padding-bottom:6px"><span>${x.n} (${x.q})</span><button onclick="cart.splice(${i},1);updC()" style="background:#dc2626;color:#fff;border:none;padding:4px 8px;border-radius:4px">O‘chirish</button></div>;});
+document.getElementById('c-items').innerHTML=h;
+document.getElementById('c-tot').innerText=tot.toLocaleString();
+}
+function openCart(){cart.length?document.getElementById('m-cart').style.display='flex':alert('Savatchangiz bo‘sh!');}
+function closeM(id){document.getElementById(id).style.display='none';}
+function order(){
+const n=document.getElementById('u-name').value,t=document.getElementById('u-tel').value;
+if(!n||t.length<9)return alert('Ismingiz va telefon raqamingizni kiriting!');
+alert('Rahmat, '+n+'! Buyurtmangiz qabul qilindi. Tez orada bog‘lanamiz.');cart=[];updC();closeM('m-cart');
+}
+draw();
