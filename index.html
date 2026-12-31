@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kamfort Namangan - Qurilish mollari va Ijara</title>
+<title>Kamfort Namangan</title>
 <style>
   *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
   body{margin:0;background:#f1f5f9;color:#1e293b;padding-bottom:40px}
-  header{background:#0f172a;color:#fff;padding:14px 16px;position:sticky;top:0;z-index:10;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+  header{background:#0f172a;color:#fff;padding:14px 16px;position:sticky;top:0;z-index:10}
   .top-row{display:flex;justify-content:space-between;align-items:center}
   h1{margin:0;font-size:19px;color:#facc15}
   .phones{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -45,11 +45,10 @@
 </style>
 </head>
 <body>
-
 <header>
   <div class="top-row">
     <h1>Kamfort Namangan</h1>
-    <button class="btn btn-admin" id="adminBtn" onclick="toggleAdmin()">Admin</button>
+    <button class="btn btn-admin" onclick="toggleAdmin()">Admin</button>
   </div>
   <div class="phones">
     <a href="tel:+998943091338">📞 +998 94 309 13 38</a>
@@ -57,163 +56,48 @@
     <a href="tel:+998913558915">📞 +998 91 355 89 15</a>
   </div>
 </header>
-
 <div class="wrap">
-  <!-- ADMIN PANEL -->
   <div class="admin-box" id="adminBox">
     <div class="admin-nav">
       <button class="btn btn-primary" onclick="showAdminTab('orders')">Buyurtmalar (<span id="ordCount">0</span>)</button>
-      <button class="btn btn-gray" onclick="showAdminTab('add')">+ Tovar qo'shish</button>
+      <button class="btn btn-gray" onclick="showAdminTab('add')">+ Qo'shish</button>
       <button class="btn btn-gray" onclick="showAdminTab('backup')">Fayl</button>
     </div>
-
     <div id="admOrders"></div>
-
     <div id="admAdd" style="display:none">
-      <select id="pType">
-        <option value="ijara">Ijara uskunasi (soat/kun taymer)</option>
-        <option value="savdo">Qurilish moli (do'kon savdosi)</option>
-      </select>
+      <select id="pType"><option value="ijara">Ijara uskunasi</option><option value="savdo">Qurilish moli</option></select>
       <input type="text" id="pName" placeholder="Nomi (masalan: Perforator Bosch)">
       <input type="number" id="pPrice" placeholder="Narxi (so'mda)">
-      <select id="pUnit">
-        <option value="kun">kuniga</option>
-        <option value="soat">soatiga</option>
-        <option value="dona">dona / o'lchov (savdo uchun)</option>
-      </select>
+      <select id="pUnit"><option value="kun">kuniga</option><option value="soat">soatiga</option><option value="dona">dona</option></select>
       <input type="file" id="pImg" accept="image/*">
       <button class="btn btn-green" onclick="addProduct()">Saqlash</button>
     </div>
-
     <div id="admBackup" style="display:none">
       <button class="btn btn-green" onclick="exportDB()" style="margin-bottom:8px">kamfort-baza.json yuklab olish</button>
       <input type="file" id="impFile" accept=".json" onchange="importDB(event)" style="display:none">
-      <button class="btn btn-admin" style="width:100%" onclick="document.getElementById('impFile').click()">Fayldan qayta tiklash</button>
+      <button class="btn btn-admin" style="width:100%" onclick="document.getElementById('impFile').click()">Fayldan tiklash</button>
     </div>
   </div>
-
-  <!-- QIDIRUV VA BO'LIMLAR -->
-  <input type="text" class="search" id="searchInp" placeholder="🔍 Uskuna yoki qurilish molini qidirish..." oninput="render()">
+  <input type="text" class="search" id="searchInp" placeholder="🔍 Qidirish..." oninput="render()">
   <div class="tabs">
     <div class="tab active" id="tAll" onclick="setTab('all')">Barchasi</div>
     <div class="tab" id="tIjara" onclick="setTab('ijara')">Ijara</div>
     <div class="tab" id="tSavdo" onclick="setTab('savdo')">Savdo</div>
   </div>
-
   <div class="grid" id="grid"></div>
 </div>
-
-<!-- BUYURTMA OYNASI -->
 <div class="modal" id="ordModal">
   <div class="modal-content">
     <h3 style="margin-top:0" id="ordTitle">Buyurtma berish</h3>
     <input type="text" id="cName" placeholder="Ismingiz">
-    <input type="tel" id="cPhone" placeholder="Telefon raqamingiz (+998...)">
-    <input type="text" id="cQty" placeholder="Soni yoki necha kun/soatga kerak?">
-    <textarea id="cAddr" rows="2" placeholder="Manzil (yetkazib berish uchun)"></textarea>
-    <button class="btn btn-primary" onclick="submitOrder()">Buyurtmani yuborish</button>
+    <input type="tel" id="cPhone" placeholder="Telefon raqamingiz">
+    <input type="text" id="cQty" placeholder="Soni yoki necha kun/soatga?">
+    <textarea id="cAddr" rows="2" placeholder="Manzil"></textarea>
+    <button class="btn btn-primary" onclick="submitOrder()">Yuborish</button>
     <button class="btn btn-gray" style="width:100%;margin-top:6px" onclick="closeModal()">Bekor qilish</button>
   </div>
 </div>
-
-<script>
-let isAdmin = false;
-let tab = 'all';
-let selectedItem = null;
-let db = JSON.parse(localStorage.getItem('kamfort_v2')) || { items: [], orders: [] };
-
-function save() {
-  localStorage.setItem('kamfort_v2', JSON.stringify(db));
-  document.getElementById('ordCount').innerText = db.orders.length;
-}
-
-function toggleAdmin() {
-  if (isAdmin) {
-    isAdmin = false;
-    document.getElementById('adminBox').style.display = 'none';
-    render();
-    return;
-  }
-  let p = prompt("Admin paroli (1234):");
-  if (p === "1234") {
-    isAdmin = true;
-    document.getElementById('adminBox').style.display = 'block';
-    renderOrders();
-    render();
-  } else if (p !== null) alert("Parol noto'g'ri!");
-}
-
-function showAdminTab(name) {
-  document.getElementById('admOrders').style.display = name === 'orders' ? 'block' : 'none';
-  document.getElementById('admAdd').style.display = name === 'add' ? 'block' : 'none';
-  document.getElementById('admBackup').style.display = name === 'backup' ? 'block' : 'none';
-  if (name === 'orders') renderOrders();
-}
-
-function setTab(t) {
-  tab = t;
-  ['tAll','tIjara','tSavdo'].forEach(id => document.getElementById(id).classList.remove('active'));
-  document.getElementById(t === 'all' ? 'tAll' : t === 'ijara' ? 'tIjara' : 'tSavdo').classList.add('active');
-  render();
-}
-
-// Rasmni siqib saqlash (telefon xotirasi to'lib qolmasligi uchun)
-function addProduct() {
-  let type = document.getElementById('pType').value;
-  let name = document.getElementById('pName').value.trim();
-  let price = Number(document.getElementById('pPrice').value);
-  let unit = document.getElementById('pUnit').value;
-  let file = document.getElementById('pImg').files[0];
-
-  if (!name || !price) return alert("Nomi va narxini kiriting!");
-
-  if (file) {
-    let reader = new FileReader();
-    reader.onload = e => {
-      let img = new Image();
-      img.onload = () => {
-        let c = document.createElement('canvas');
-        let scale = Math.min(1, 500 / img.width);
-        c.width = img.width * scale;
-        c.height = img.height * scale;
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        pushItem(type, name, price, unit, c.toDataURL('image/jpeg', 0.7));
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-  } else {
-    pushItem(type, name, price, unit, "");
-  }
-}
-
-function pushItem(type, name, price, unit, img) {
-  db.items.unshift({ id: Date.now(), type, name, price, unit, img, status: 'bosh', start: null, client: '' });
-  save();
-  document.getElementById('pName').value = '';
-  document.getElementById('pPrice').value = '';
-  document.getElementById('pImg').value = '';
-  alert("Qo'shildi!");
-  render();
-}
-
-function berdim(id) {
-  let it = db.items.find(x => x.id === id);
-  if (!it) return;
-  let cl = prompt("Mijoz ismi va telefoni:", "");
-  if (cl === null) return;
-  it.status = 'band';
-  it.start = Date.now();
-  it.client = cl || "Mijoz";
-  save();
-  render();
-}
-
-function qabulQildim(id) {
-  let it = db.items.find(x => x.id === id);
-  if (!it) return;
-  let ms = Date.now() - it.start;
-  let div = it.unit === 'soat' ? 3600000 : 86400000;
-  let count = Math.max(1, Math.ceil(ms / div));
-  let total = count * it.price;
-
+<script src="app1.js"></script>
+<script src="app2.js"></script>
+</body>
+</html>
