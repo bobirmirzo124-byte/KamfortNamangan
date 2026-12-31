@@ -91,7 +91,6 @@
       <button class="btn btn-admin" style="width:100%" onclick="document.getElementById('impFile').click()">Fayldan tiklash</button>
     </div>
   </div>
-
   <input type="text" class="search" id="searchInp" placeholder="🔍 Qidirish..." oninput="render()">
   <div class="tabs">
     <div class="tab active" id="tAll" onclick="setTab('all')">Barchasi</div>
@@ -180,11 +179,21 @@ async function cloudDel(col, id) {
   await fetch(BASE_URL + "/" + col + "/" + id + "?key=" + API_KEY, { method: 'DELETE' });
   await syncCloud();
 }
-function toggleAdmin() {
+
+async function toggleAdmin() {
   if (isAdmin) { isAdmin = false; document.getElementById('adminBox').style.display = 'none'; render(); return; }
-  let p = prompt("Admin paroli (1234):");
-  if (p === "1234") { isAdmin = true; document.getElementById('adminBox').style.display = 'block'; renderOrders(); render(); }
-  else if (p !== null) alert("Parol noto'g'ri!");
+  let p = prompt("Admin parolini kiriting:");
+  if (p === null) return;
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(p));
+  const hash = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  if (hash === "4b21236b7bad5f7b364bfbc98050fedb2f467467a46f0bd08a7459f1e71da824") {
+    isAdmin = true;
+    document.getElementById('adminBox').style.display = 'block';
+    renderOrders();
+    render();
+  } else {
+    alert("Parol noto'g'ri!");
+  }
 }
 
 function showAdminTab(name) {
@@ -206,7 +215,6 @@ function setTab(t) {
   document.getElementById(t === 'all' ? 'tAll' : t === 'ijara' ? 'tIjara' : 'tSavdo').classList.add('active');
   render();
 }
-
 function addProduct() {
   let type = document.getElementById('pType').value;
   let name = document.getElementById('pName').value.trim();
