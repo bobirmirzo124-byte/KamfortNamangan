@@ -1,619 +1,219 @@
 <!DOCTYPE html>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Kamfort Namangan</title>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kamfort Namangan - Qurilish mollari va Ijara</title>
 <style>
-*{box-sizing:border-box;font-family:sans-serif}body{margin:0;background:#f3f4f6;padding-bottom:30px}
-header{background:#1e3a8a;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
-.ph{background:#eff6ff;padding:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.ph a{background:#fff;color:#1e3a8a;border:1px solid #93c5fd;padding:5px 10px;border-radius:16px;text-decoration:none;font-size:13px;font-weight:600}
-.w{max-width:900px;margin:12px auto;padding:0 12px}
-.btn{padding:8px 12px;border:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px}
-.bl{background:#2563eb;color:#fff}.gr{background:#16a34a;color:#fff}.rd{background:#dc2626;color:#fff}.yl{background:#f59e0b;color:#111}.gy{background:#e5e7eb}
-.sr,input,select{width:100%;padding:10px;margin:5px 0 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}
-.tb{display:flex;gap:6px;margin-bottom:12px}.t{flex:1;padding:9px;text-align:center;background:#fff;border-radius:8px;cursor:pointer;font-weight:600;border:2px solid transparent;font-size:13px}.t.a{border-color:#2563eb;color:#2563eb}
-.gd{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
-.cd{background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.1);display:flex;flex-direction:column}
-.cd img{width:100%;height:140px;object-fit:cover;background:#e5e7eb}.cb{padding:10px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
-.bg{display:inline-block;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:700}.ok{background:#dcfce7;color:#166534}.no{background:#fee2e2;color:#991b1b}.sl{background:#dbeafe;color:#1e40af}
-.pr{font-size:15px;font-weight:700;color:#1e3a8a;margin:5px 0}
-.ad{background:#fef3c7;padding:12px;border-radius:10px;margin-bottom:12px;display:none;border:1px solid #fcd34d}
-.or{background:#fff;padding:10px;border-radius:8px;margin-bottom:8px;border-left:4px solid #16a34a;font-size:14px}
-.md{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;align-items:center;justify-content:center;padding:12px}.md.o{display:flex}
-.mb{background:#fff;width:100%;max-width:400px;border-radius:10px;padding:16px}
-footer{margin-top:24px;background:#1e293b;color:#fff;padding:16px;text-align:center;border-radius:10px}footer a{color:#93c5fd;text-decoration:none;display:block;margin:5px 0;font-weight:600}
+  *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+  body{margin:0;background:#f1f5f9;color:#1e293b;padding-bottom:40px}
+  header{background:#0f172a;color:#fff;padding:14px 16px;position:sticky;top:0;z-index:10;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+  .top-row{display:flex;justify-content:space-between;align-items:center}
+  h1{margin:0;font-size:19px;color:#facc15}
+  .phones{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .phones a{background:#1e293b;color:#38bdf8;text-decoration:none;font-size:12px;padding:4px 8px;border-radius:6px;border:1px solid #334155}
+  .btn{border:none;border-radius:8px;padding:10px 14px;font-weight:600;cursor:pointer;font-size:14px}
+  .btn-admin{background:#f59e0b;color:#000}
+  .btn-primary{background:#2563eb;color:#fff;width:100%}
+  .btn-green{background:#16a34a;color:#fff;width:100%}
+  .btn-red{background:#dc2626;color:#fff;width:100%}
+  .btn-gray{background:#e2e8f0;color:#334155}
+  .wrap{max-width:960px;margin:14px auto;padding:0 12px}
+  .search{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:12px;font-size:15px}
+  .tabs{display:flex;gap:8px;margin-bottom:14px}
+  .tab{flex:1;text-align:center;padding:11px;background:#fff;border-radius:10px;font-weight:700;cursor:pointer;border:2px solid transparent}
+  .tab.active{border-color:#2563eb;color:#2563eb;background:#eff6ff}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+  .card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.07);display:flex;flex-direction:column;justify-content:space-between}
+  .card img,.no-img{width:100%;height:170px;object-fit:cover;background:#e2e8f0;display:flex;align-items:center;justify-content:center;color:#64748b;font-weight:700}
+  .card-body{padding:12px}
+  .badge{display:inline-block;padding:4px 9px;border-radius:6px;font-size:12px;font-weight:700;margin-bottom:6px}
+  .b-free{background:#dcfce7;color:#166534}
+  .b-busy{background:#fee2e2;color:#991b1b}
+  .title{font-size:17px;font-weight:700;margin:4px 0}
+  .price{font-size:15px;font-weight:700;color:#0f172a;margin-bottom:10px}
+  .timer-box{background:#fffbeb;border:1px solid #f59e0b;border-radius:8px;padding:8px;text-align:center;margin-bottom:10px}
+  .timer-val{font-size:18px;font-weight:800;color:#b45309;font-family:monospace}
+  .actions{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+  .admin-box{display:none;background:#fff;border:2px solid #f59e0b;border-radius:12px;padding:14px;margin-bottom:16px}
+  .admin-box input,.admin-box select{width:100%;padding:10px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:8px}
+  .admin-nav{display:flex;gap:8px;margin-bottom:12px}
+  .order-card{background:#fefce8;border:1px solid #fde047;padding:10px;border-radius:8px;margin-bottom:8px;font-size:14px}
+  .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;align-items:center;justify-content:center;padding:14px}
+  .modal-content{background:#fff;border-radius:12px;padding:16px;width:100%;max-width:400px}
+  .modal-content input,.modal-content textarea{width:100%;padding:10px;margin:6px 0 10px;border:1px solid #cbd5e1;border-radius:8px}
 </style>
-<header><b>🏗️ Kamfort Namangan</b><button class="btn yl" onclick="togA()">Admin</button></header>
-<div class="ph"><a href="tel:+998943091338">📞 +998 94 309 13 38</a><a href="tel:+998509006565">📞 +998 50 900 65 65</a><a href="tel:+998913558915">📞 +998 91 355 89 15</a></div>
-<div class="w">
-  <div id="adm" class="ad">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>⚙️ Admin (<span id="tc">0</span>)</b><button class="btn rd" onclick="outA()">Chiqish</button></div>
-    <div class="tb"><div class="t a" onclick="tabA('vo',this)">📋 Buyurtma (<span id="oc">0</span>)</div><div class="t" onclick="tabA('va',this)">+ Qo'shish</div><div class="t" onclick="tabA('vb',this)">📂 Fayl</div></div>
-    <div id="vo">Yuklanmoqda...</div>
-    <div id="va" style="display:none"><select id="it"><option value="ijara">Uskuna ijarasi</option><option value="savdo">Qurilish moli</option></select><input id="in" placeholder="Nomi"><input id="ip" type="number" placeholder="Narxi"><input id="ii" placeholder="Rasm linki (ixtiyoriy)"><button class="btn gr" style="width:100%" onclick="addI()">Saqlash</button></div>
-    <div id="vb" style="display:none"><input type="file" id="bf" accept=".json,.csv,.txt"><button class="btn bl" style="width:100%" onclick="upB()">Yuklash</button><div id="bs" style="font-size:13px;font-weight:600;margin-top:5px"></div></div>
+</head>
+<body>
+
+<header>
+  <div class="top-row">
+    <h1>Kamfort Namangan</h1>
+    <button class="btn btn-admin" id="adminBtn" onclick="toggleAdmin()">Admin</button>
   </div>
-  <input id="qi" class="sr" placeholder="🔍 Qidirish..." oninput="q=this.value.toLowerCase();lim=24;draw()">
-  <div class="tb"><div class="t a" onclick="setC('all',this)">Barchasi</div><div class="t" onclick="setC('ijara',this)">Ijara</div><div class="t" onclick="setC('savdo',this)">Savdo</div></div>
-  <div id="gd" class="gd">Yuklanmoqda...</div>
-  <div style="text-align:center;margin-top:14px"><button id="mb" class="btn bl" style="display:none" onclick="lim+=24;draw()">Yana ko'rsatish</button></div>
-  <footer><b>🏗️ Kamfort Namangan</b><a href="tel:+998943091338">📞 +998 94 309 13 38</a><a href="tel:+998509006565">📞 +998 50 900 65 65</a><a href="tel:+998913558915">📞 +998 91 355 89 15</a></footer>
+  <div class="phones">
+    <a href="tel:+998943091338">📞 +998 94 309 13 38</a>
+    <a href="tel:+998509006565">📞 +998 50 900 65 65</a>
+    <a href="tel:+998913558915">📞 +998 91 355 89 15</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- ADMIN PANEL -->
+  <div class="admin-box" id="adminBox">
+    <div class="admin-nav">
+      <button class="btn btn-primary" onclick="showAdminTab('orders')">Buyurtmalar (<span id="ordCount">0</span>)</button>
+      <button class="btn btn-gray" onclick="showAdminTab('add')">+ Tovar qo'shish</button>
+      <button class="btn btn-gray" onclick="showAdminTab('backup')">Fayl</button>
+    </div>
+
+    <div id="admOrders"></div>
+
+    <div id="admAdd" style="display:none">
+      <select id="pType">
+        <option value="ijara">Ijara uskunasi (soat/kun taymer)</option>
+        <option value="savdo">Qurilish moli (do'kon savdosi)</option>
+      </select>
+      <input type="text" id="pName" placeholder="Nomi (masalan: Perforator Bosch)">
+      <input type="number" id="pPrice" placeholder="Narxi (so'mda)">
+      <select id="pUnit">
+        <option value="kun">kuniga</option>
+        <option value="soat">soatiga</option>
+        <option value="dona">dona / o'lchov (savdo uchun)</option>
+      </select>
+      <input type="file" id="pImg" accept="image/*">
+      <button class="btn btn-green" onclick="addProduct()">Saqlash</button>
+    </div>
+
+    <div id="admBackup" style="display:none">
+      <button class="btn btn-green" onclick="exportDB()" style="margin-bottom:8px">kamfort-baza.json yuklab olish</button>
+      <input type="file" id="impFile" accept=".json" onchange="importDB(event)" style="display:none">
+      <button class="btn btn-admin" style="width:100%" onclick="document.getElementById('impFile').click()">Fayldan qayta tiklash</button>
+    </div>
+  </div>
+
+  <!-- QIDIRUV VA BO'LIMLAR -->
+  <input type="text" class="search" id="searchInp" placeholder="🔍 Uskuna yoki qurilish molini qidirish..." oninput="render()">
+  <div class="tabs">
+    <div class="tab active" id="tAll" onclick="setTab('all')">Barchasi</div>
+    <div class="tab" id="tIjara" onclick="setTab('ijara')">Ijara</div>
+    <div class="tab" id="tSavdo" onclick="setTab('savdo')">Savdo</div>
+  </div>
+
+  <div class="grid" id="grid"></div>
 </div>
-<div id="om" class="md"><div class="mb"><h3 style="margin-top:0">🛒 Buyurtma</h3><p id="st" style="color:#2563eb;font-weight:600"></p><input id="cn" placeholder="Ismingiz"><input id="cp" type="tel" placeholder="Telefon (+998...)"><input id="cd" placeholder="Necha kun / nechta?"><input id="cm" placeholder="Manzil yoki izoh"><div style="display:flex;gap:8px"><button class="btn gy" style="flex:1" onclick="om.classList.remove('o')">Bekor</button><button class="btn gr" style="flex:1" onclick="snd()">Yuborish</button></div></div></div>
+
+<!-- BUYURTMA OYNASI -->
+<div class="modal" id="ordModal">
+  <div class="modal-content">
+    <h3 style="margin-top:0" id="ordTitle">Buyurtma berish</h3>
+    <input type="text" id="cName" placeholder="Ismingiz">
+    <input type="tel" id="cPhone" placeholder="Telefon raqamingiz (+998...)">
+    <input type="text" id="cQty" placeholder="Soni yoki necha kun/soatga kerak?">
+    <textarea id="cAddr" rows="2" placeholder="Manzil (yetkazib berish uchun)"></textarea>
+    <button class="btn btn-primary" onclick="submitOrder()">Buyurtmani yuborish</button>
+    <button class="btn btn-gray" style="width:100%;margin-top:6px" onclick="closeModal()">Bekor qilish</button>
+  </div>
+</div>
+
 <script>
-var db,items=[],cat='all',q='',lim=24,isA=localStorage.getItem('ka')==='1',sel=null;
-if(isA)adm.style.display='block';
-function js(u){return new Promise(function(r,j){var s=document.createElement('script');s.src=u;s.onload=r;s.onerror=j;document.head.appendChild(s)})}
-(async function(){try{
-var u="https://www.gstatic" + ".com/firebasejs/10.12.2/";
-await js(u+"firebase-app-compat.js");await js(u+"firebase-firestore-compat.js");
-firebase.initializeApp({apiKey:"AIzaSyBEUdWlX211GkpJtUHYFu46ZGzTS27zHoI",authDomain:"kamfortnamangan.firebaseapp" + ".com",projectId:"kamfortnamangan",storageBucket:"kamfortnamangan.firebasestorage" + ".app",messagingSenderId:"630387525176",appId:"1:630387525176:web:36c8b27e54915c6b3b48cd"});
-db=firebase.firestore();
-var s=await db.collection("items").get();items=s.docs.map(function(d){return Object.assign({id:d.id},d.data())});tc.innerText=items.length;draw();
-db.collection("orders").orderBy("createdAt","desc").onSnapshot(function(o){var l=o.docs.map(function(d){return Object.assign({id:d.id},d.data())});oc.innerText=l.length;vo.innerHTML=l.length?l.map(function(x){return'<div class="or"><b>🛠️ '+x.productName+'</b><br>👤 '+x.custName+' — <a href="tel:'+x.custPhone+'">'+x.custPhone+'</a><br>📦 '+(x.custDays||'-')+' | '+(x.custNote||'')+'<div style="margin-top:6px;display:flex;gap:6px">'+(x.productId?'<button class="btn yl" onclick="busy(\''+x.productId+'\')">BAND</button>':'')+'<button class="btn rd" onclick="delO(\''+x.id+'\')">O‘chirish</button></div></div>'}).join(''):'Buyurtmalar yo‘q.'});
-}catch(e){gd.innerHTML='Xato: '+e.message}})();
-function draw(){
-var f=items.filter(function(i){return(cat==='all'||i.t===cat)&&(!q||(i.n||'').toLowerCase().indexOf(q)!==-1)});
-mb.style.display=f.length>lim?'inline-block':'none';
-var fb='https://placehold' + '.co/400x250?text=Kamfort';
-gd.innerHTML=f.length?f.slice(0,lim).map(function(i){var r=i.t==='ijara',b=i.s==='band';return'<div class="cd"><img loading="lazy" src="'+(i.i&&i.i.indexOf('http')===0?i.i:fb)+'"><div class="cb"><div><span class="bg '+(r?(b?'no':'ok'):'sl')+'">'+(r?(b?'🔴 BAND':'🟢 BO‘SH'):'📦 SOTUVDA')+'</span><h4 style="margin:4px 0">'+i.n+'</h4><div class="pr">'+Number(i.p).toLocaleString()+' so\'m'+(r?' / kun':'')+'</div></div><div><button class="btn bl" style="width:100%'+(r&&b?';opacity:.5':'')+'" '+(r&&b?'disabled':'')+' onclick="opn(\''+i.id+'\')">'+(r&&b?'Band':'Buyurtma')+'</button>'+(isA?'<div style="margin-top:5px;display:flex;gap:4px">'+(r?'<button class="btn yl" style="flex:1" onclick="togS(\''+i.id+'\',\''+i.s+'\')">'+(b?'Bo‘shatish':'Band')+'</button>':'')+'<button class="btn rd" onclick="delI(\''+i.id+'\')">O‘chirish</button></div>':'')+'</div></div></div>'}).join(''):'Tovarlar yo‘q. Admin orqali qo‘shing.';
+let isAdmin = false;
+let tab = 'all';
+let selectedItem = null;
+let db = JSON.parse(localStorage.getItem('kamfort_v2')) || { items: [], orders: [] };
+
+function save() {
+  localStorage.setItem('kamfort_v2', JSON.stringify(db));
+  document.getElementById('ordCount').innerText = db.orders.length;
 }
-function setC(c,e){cat=c;lim=24;e.parentElement.querySelectorAll('.t').forEach(function(x){x.classList.remove('a')});e.classList.add('a');draw()}
-function togA(){if(isA){adm.style.display=adm.style.display==='none'?'block':'none';return}if(prompt("Parol (1234):")==="1234"){isA=true;localStorage.setItem('ka','1');adm.style.display='block';draw()}}
-function outA(){isA=false;localStorage.removeItem('ka');adm.style.display='none';draw()}
-function tabA(v,e){e.parentElement.querySelectorAll('.t').forEach(function(x){x.classList.remove('a')});e.classList.add('a');vo.style.display=v==='vo'?'block':'none';va.style.display=v==='va'?'block':'none';vb.style.display=v==='vb'?'block':'none'}
-async function addI(){var nEl=document.getElementById('in');if(!nEl.value||!ip.value)return alert("Nomi va narxini yozing!");var r=await db.collection("items").add({t:it.value,s:"bosh",n:nEl.value,p:Number(ip.value),i:ii.value});items.unshift({id:r.id,t:it.value,s:"bosh",n:nEl.value,p:Number(ip.value),i:ii.value});tc.innerText=items.length;nEl.value='';ip.value='';ii.value='';draw();alert("✅ Qo'shildi!")}
-async function upB(){var f=bf.files[0];if(!f)return alert("Fayl tanlang!");var txt=await f.text(),arr=[];try{if(f.name.endsWith('.json'))arr=JSON.parse(txt).map(function(x){return{t:x.t==='ijara'?'ijara':'savdo',s:'bosh',n:String(x.n||'').trim(),p:Number(x.p||0),i:String(x.i||'').trim()}}).filter(function(x){return x.n});else arr=txt.split(/\r?\n/).map(function(l){var p=l.split(/[;,]/);return{n:(p[0]||'').trim(),p:Number((p[1]||'0').replace(/\D/g,'')),t:(p[2]||'').trim()==='ijara'?'ijara':'savdo',s:'bosh',i:(p[3]||'').trim()}}).filter(function(x){return x.n})}catch(e){return alert("Fayl xato!")}for(var k=0;k<arr.length;k+=400){var b=db.batch();arr.slice(k,k+400).forEach(function(x){b.set(db.collection("items").doc(),x)});await b.commit();bs.innerText="Yuklandi: "+Math.min(k+400,arr.length)+"/"+arr.length}location.reload()}
-async function togS(id,c){var n=c==='band'?'bosh':'band';await db.collection("items").doc(id).update({s:n});items.find(function(x){return x.id===id}).s=n;draw()}
-async function busy(id){await db.collection("items").doc(id).update({s:'band'});var f=items.find(function(x){return x.id===id});if(f)f.s='band';draw();alert("✅ BAND qilindi!")}
-async function delI(id){if(confirm("O'chirilsinmi?")){await db.collection("items").doc(id).delete();items=items.filter(function(x){return x.id!==id});tc.innerText=items.length;draw()}}
-function opn(id){sel=items.find(function(x){return x.id===id});st.innerText=sel.n+" ("+Number(sel.p).toLocaleString()+" so'm)";om.classList.add('o')}
-async function snd(){if(!cn.value||!cp.value)return alert("Ism va telefonni yozing!");await db.collection("orders").add({productId:sel.id,productName:sel.n,custName:cn.value,custPhone:cp.value,custDays:cd.value,custNote:cm.value,createdAt:Date.now()});om.classList.remove('o');cn.value='';cp.value='';cd.value='';cm.value='';alert("✅ Buyurtma yuborildi!")}
-async function delO(id){if(confirm("O'chirilsinmi?"))await db.collection("orders").doc(id).delete()}
-</script>
 
-<script>
-var imgB64 = '';
-(function() {
-  var addBox = document.getElementById('va');
-  var imgIn = document.getElementById('ii');
-  if (addBox && imgIn) {
-    var fIn = document.createElement('input');
-    fIn.type = 'file';
-    fIn.accept = 'image/*';
-    fIn.onchange = function() {
-      var f = fIn.files[0];
-      if (!f) return;
-      var r = new FileReader();
-      r.onload = function(e) {
-        var im = new Image();
-        im.onload = function() {
-          var c = document.createElement('canvas');
-          var w = 400, h = Math.round(im.height * (w / im.width));
-          c.width = w; c.height = h;
-          c.getContext('2d').drawImage(im, 0, 0, w, h);
-          imgB64 = c.toDataURL('image/jpeg', 0.7);
-          imgIn.value = imgB64;
-        };
-        im.src = e.target.result;
+function toggleAdmin() {
+  if (isAdmin) {
+    isAdmin = false;
+    document.getElementById('adminBox').style.display = 'none';
+    render();
+    return;
+  }
+  let p = prompt("Admin paroli (1234):");
+  if (p === "1234") {
+    isAdmin = true;
+    document.getElementById('adminBox').style.display = 'block';
+    renderOrders();
+    render();
+  } else if (p !== null) alert("Parol noto'g'ri!");
+}
+
+function showAdminTab(name) {
+  document.getElementById('admOrders').style.display = name === 'orders' ? 'block' : 'none';
+  document.getElementById('admAdd').style.display = name === 'add' ? 'block' : 'none';
+  document.getElementById('admBackup').style.display = name === 'backup' ? 'block' : 'none';
+  if (name === 'orders') renderOrders();
+}
+
+function setTab(t) {
+  tab = t;
+  ['tAll','tIjara','tSavdo'].forEach(id => document.getElementById(id).classList.remove('active'));
+  document.getElementById(t === 'all' ? 'tAll' : t === 'ijara' ? 'tIjara' : 'tSavdo').classList.add('active');
+  render();
+}
+
+// Rasmni siqib saqlash (telefon xotirasi to'lib qolmasligi uchun)
+function addProduct() {
+  let type = document.getElementById('pType').value;
+  let name = document.getElementById('pName').value.trim();
+  let price = Number(document.getElementById('pPrice').value);
+  let unit = document.getElementById('pUnit').value;
+  let file = document.getElementById('pImg').files[0];
+
+  if (!name || !price) return alert("Nomi va narxini kiriting!");
+
+  if (file) {
+    let reader = new FileReader();
+    reader.onload = e => {
+      let img = new Image();
+      img.onload = () => {
+        let c = document.createElement('canvas');
+        let scale = Math.min(1, 500 / img.width);
+        c.width = img.width * scale;
+        c.height = img.height * scale;
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        pushItem(type, name, price, unit, c.toDataURL('image/jpeg', 0.7));
       };
-      r.readAsDataURL(f);
+      img.src = e.target.result;
     };
-    addBox.insertBefore(fIn, imgIn);
-    imgIn.placeholder = "Rasm tanlandi (yoki havola yozing)";
+    reader.readAsDataURL(file);
+  } else {
+    pushItem(type, name, price, unit, "");
   }
+}
 
-  var mIn = document.getElementById('cm');
-  if (mIn) mIn.placeholder = "Uy manzili (Mahalla, ko'cha, uy raqami)";
+function pushItem(type, name, price, unit, img) {
+  db.items.unshift({ id: Date.now(), type, name, price, unit, img, status: 'bosh', start: null, client: '' });
+  save();
+  document.getElementById('pName').value = '';
+  document.getElementById('pPrice').value = '';
+  document.getElementById('pImg').value = '';
+  alert("Qo'shildi!");
+  render();
+}
 
-  var origDraw = window.draw;
-  window.draw = function() {
-    origDraw();
-    document.querySelectorAll('#gd img').forEach(function(el, idx) {
-      var f = items.filter(function(i) {
-        return (cat === 'all' || i.t === cat) && (!q || (i.n || '').toLowerCase().indexOf(q) !== -1);
-      });
-      if (f[idx] && f[idx].i && f[idx].i.indexOf('data:image') === 0) {
-        el.src = f[idx].i;
-      }
-    });
-  };
+function berdim(id) {
+  let it = db.items.find(x => x.id === id);
+  if (!it) return;
+  let cl = prompt("Mijoz ismi va telefoni:", "");
+  if (cl === null) return;
+  it.status = 'band';
+  it.start = Date.now();
+  it.client = cl || "Mijoz";
+  save();
+  render();
+}
 
-  function fmt(ts) {
-    if (!ts) return '-';
-    var d = new Date(ts), p = function(n) { return n < 10 ? '0' + n : n; };
-    return p(d.getDate()) + '.' + p(d.getMonth() + 1) + ' <b>' + p(d.getHours()) + ':' + p(d.getMinutes()) + '</b>';
-  }
-
-  function diff(t1, t2) {
-    var m = Math.max(1, Math.round((t2 - t1) / 60000));
-    var h = Math.floor(m / 60), rm = m % 60, dy = Math.floor(h / 24), rh = h % 24;
-    return (dy ? dy + ' kun ' : '') + (rh ? rh + ' soat ' : '') + rm + ' daqiqa';
-  }
-
-  window.takeOut = async function(oid, pid) {
-    await db.collection("orders").doc(oid).update({ startAt: Date.now() });
-    if (pid) {
-      await db.collection("items").doc(pid).update({ s: 'band' });
-      var f = items.find(function(x) { return x.id === pid; });
-      if (f) f.s = 'band';
-      draw();
-    }
-    alert("▶️ Olib ketish soati yozildi va uskuna BAND qilindi!");
-  };
-
-  window.bringBack = async function(oid, pid) {
-    await db.collection("orders").doc(oid).update({ endAt: Date.now() });
-    if (pid) {
-      await db.collection("items").doc(pid).update({ s: 'bosh' });
-      var f = items.find(function(x) { return x.id === pid; });
-      if (f) f.s = 'bosh';
-      draw();
-    }
-    alert("⏹️ Olib kelish soati yozildi va uskuna BO'SH holatiga qaytdi!");
-  };
-
-  var waitDb = setInterval(function() {
-    if (window.db) {
-      clearInterval(waitDb);
-      db.collection("orders").orderBy("createdAt", "desc").onSnapshot(function(o) {
-        var l = o.docs.map(function(d) { return Object.assign({ id: d.id }, d.data()); });
-        oc.innerText = l.length;
-        vo.innerHTML = l.length ? l.map(function(x) {
-          var tInfo = '📩 Buyurtma: ' + fmt(x.createdAt) + '<br>';
-          if (x.startAt) tInfo += '▶️ Olib ketdi: ' + fmt(x.startAt) + '<br>';
-          if (x.endAt) tInfo += '⏹️ Olib keldi: ' + fmt(x.endAt) + '<br>⏱️ Jami: <b>' + diff(x.startAt, x.endAt) + '</b>';
-          var b = '';
-          if (!x.startAt) b += '<button class="btn yl" onclick="takeOut(\'' + x.id + '\',\'' + (x.productId || '') + '\')">▶️ Olib ketdi (Soat)</button>';
-          else if (!x.endAt) b += '<button class="btn gr" onclick="bringBack(\'' + x.id + '\',\'' + (x.productId || '') + '\')">⏹️ Olib keldi (Tugatish)</button>';
-          b += '<button class="btn rd" onclick="delO(\'' + x.id + '\')">O‘chirish</button>';
-          return '<div class="or" style="border-left:5px solid ' + (x.endAt ? '#16a34a' : (x.startAt ? '#f59e0b' : '#2563eb')) + '">' +
-            '<b>🛠️ ' + x.productName + '</b><br>' +
-            '👤 ' + x.custName + ' — <a href="tel:' + x.custPhone + '">' + x.custPhone + '</a><br>' +
-            '📍 Uy manzili: <b>' + (x.custNote || '-') + '</b><br>' +
-            '📦 Muddat: ' + (x.custDays || '-') + '<br>' + tInfo +
-            '<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">' + b + '</div></div>';
-        }).join('') : 'Buyurtmalar yo‘q.';
-      });
-    }
-  }, 300);
-})();
-</script>
-
-<script>
-(function() {
-  function toLocalInput(ts) {
-    if (!ts) return '';
-    var d = new Date(ts), p = function(n) { return n < 10 ? '0' + n : n; };
-    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes());
-  }
-
-  function diffStr(t1, t2) {
-    if (!t1 || !t2 || t2 < t1) return '-';
-    var m = Math.max(1, Math.round((t2 - t1) / 60000));
-    var h = Math.floor(m / 60), rm = m % 60, dy = Math.floor(h / 24), rh = h % 24;
-    return (dy ? dy + ' kun ' : '') + (rh ? rh + ' soat ' : '') + rm + ' daqiqa';
-  }
-
-  window.saveStart = async function(oid, pid) {
-    var val = document.getElementById('st_' + oid).value;
-    if (!val) return alert("Olib ketgan vaqtni tanlang!");
-    var ts = new Date(val).getTime();
-    await db.collection("orders").doc(oid).update({ startAt: ts });
-    if (pid) {
-      await db.collection("items").doc(pid).update({ s: 'band' });
-      var f = items.find(function(x) { return x.id === pid; });
-      if (f) f.s = 'band';
-      draw();
-    }
-    alert("✅ Olib ketgan vaqt saqlandi va uskuna BAND qilindi!");
-  };
-
-  window.saveEnd = async function(oid, pid) {
-    var val = document.getElementById('en_' + oid).value;
-    if (!val) return alert("Olib kelgan vaqtni tanlang!");
-    var ts = new Date(val).getTime();
-    await db.collection("orders").doc(oid).update({ endAt: ts });
-    if (pid) {
-      await db.collection("items").doc(pid).update({ s: 'bosh' });
-      var f = items.find(function(x) { return x.id === pid; });
-      if (f) f.s = 'bosh';
-      draw();
-    }
-    alert("✅ Olib kelgan vaqt saqlandi va uskuna BO'SH holatiga qaytdi!");
-  };
-
-  var wait = setInterval(function() {
-    if (window.db) {
-      clearInterval(wait);
-      db.collection("orders").orderBy("createdAt", "desc").onSnapshot(function(o) {
-        var l = o.docs.map(function(d) { return Object.assign({ id: d.id }, d.data()); });
-        oc.innerText = l.length;
-        vo.innerHTML = l.length ? l.map(function(x) {
-          var sVal = toLocalInput(x.startAt || x.createdAt);
-          var eVal = toLocalInput(x.endAt);
-          var tot = (x.startAt && x.endAt) ? '<div style="margin:6px 0;padding:6px 8px;background:#dcfce7;border-radius:6px;color:#166534">⏱️ Jami ishlagan vaqti: <b>' + diffStr(x.startAt, x.endAt) + '</b></div>' : '';
-          return '<div class="or" style="border-left:5px solid ' + (x.endAt ? '#16a34a' : (x.startAt ? '#f59e0b' : '#2563eb')) + '">' +
-            '<b>🛠️ ' + x.productName + '</b><br>' +
-            '👤 ' + x.custName + ' — <a href="tel:' + x.custPhone + '" style="font-weight:700;color:#2563eb">' + x.custPhone + '</a><br>' +
-            '📍 Uy manzili: <b>' + (x.custNote || '-') + '</b><br>' +
-            '📦 Muddat: ' + (x.custDays || '-') + '<br>' +
-            '<div style="margin-top:8px;background:#f8fafc;padding:8px;border-radius:8px;border:1px solid #e2e8f0">' +
-              '<label style="font-size:12px;font-weight:700;display:block">▶️ Nechida oldi:</label>' +
-              '<div style="display:flex;gap:6px;align-items:center"><input type="datetime-local" id="st_' + x.id + '" value="' + sVal + '" style="margin:2px 0;flex:1"><button class="btn yl" onclick="saveStart(\'' + x.id + '\',\'' + (x.productId || '') + '\')">Saqlash</button></div>' +
-              '<label style="font-size:12px;font-weight:700;display:block;margin-top:6px">⏹️ Nechida olib keldi:</label>' +
-              '<div style="display:flex;gap:6px;align-items:center"><input type="datetime-local" id="en_' + x.id + '" value="' + eVal + '" style="margin:2px 0;flex:1"><button class="btn gr" onclick="saveEnd(\'' + x.id + '\',\'' + (x.productId || '') + '\')">Saqlash</button></div>' +
-            '</div>' + tot +
-            '<div style="margin-top:8px"><button class="btn rd" onclick="delO(\'' + x.id + '\')">Buyurtmani o‘chirish</button></div>' +
-          '</div>';
-        }).join('') : 'Buyurtmalar yo‘q.';
-      });
-    }
-  }, 400);
-})();
-</script>
-<script>
-(function() {
-  function fmtTime(ts) {
-    var d = new Date(ts), p = function(n) { return n < 10 ? '0' + n : n; };
-    return p(d.getHours()) + ':' + p(d.getMinutes()) + ' (' + p(d.getDate()) + '.' + p(d.getMonth() + 1) + ')';
-  }
-
-  function calcDuration(t1, t2, withSec) {
-    var sec = Math.max(1, Math.floor((t2 - t1) / 1000));
-    var h = Math.floor(sec / 3600);
-    var m = Math.floor((sec % 3600) / 60);
-    var s = sec % 60;
-    var res = h + ' soat ' + m + ' daqiqa';
-    if (withSec) res += ' ' + s + ' soniya';
-    return res;
-  }
-
-  window.giveItem = async function(oid, pid) {
-    await db.collection("orders").doc(oid).update({ startAt: Date.now(), endAt: null });
-    if (pid) {
-      await db.collection("items").doc(pid).update({ s: 'band' });
-      var f = items.find(function(x) { return x.id === pid; });
-      if (f) f.s = 'band';
-      draw();
-    }
-  };
-
-  window.acceptItem = async function(oid, pid) {
-    await db.collection("orders").doc(oid).update({ endAt: Date.now() });
-    if (pid) {
-      await db.collection("items").doc(pid).update({ s: 'bosh' });
-      var f = items.find(function(x) { return x.id === pid; });
-      if (f) f.s = 'bosh';
-      draw();
-    }
-  };
-
-  setInterval(function() {
-    document.querySelectorAll('.live-timer').forEach(function(el) {
-      var st = Number(el.getAttribute('data-st'));
-      if (st) el.innerText = '⏳ Sanoq ketmoqda: ' + calcDuration(st, Date.now(), true);
-    });
-  }, 1000);
-
-  var wait = setInterval(function() {
-    if (window.db) {
-      clearInterval(wait);
-      db.collection("orders").orderBy("createdAt", "desc").onSnapshot(function(o) {
-        var l = o.docs.map(function(d) { return Object.assign({ id: d.id }, d.data()); });
-        oc.innerText = l.length;
-        vo.innerHTML = l.length ? l.map(function(x) {
-          var statusBox = '';
-          var actionBtn = '';
-
-          if (!x.startAt) {
-            statusBox = '<div style="margin:8px 0;padding:8px;background:#eff6ff;border-radius:8px;color:#1e40af;font-weight:600">📌 Mijoz band qildi (Hali berilmadi)</div>';
-            actionBtn = '<button class="btn yl" style="flex:1;padding:10px;font-size:14px" onclick="giveItem(\'' + x.id + '\',\'' + (x.productId || '') + '\')">▶️ Berdim (Sanoqni boshlash)</button>';
-          } else if (!x.endAt) {
-            statusBox = '<div style="margin:8px 0;padding:10px;background:#fef3c7;border:1px solid #f59e0b;border-radius:8px;color:#92400e;font-weight:700">' +
-              '▶️ Berilgan vaqt: ' + fmtTime(x.startAt) + '<br>' +
-              '<span class="live-timer" data-st="' + x.startAt + '">⏳ Sanoq ketmoqda: ' + calcDuration(x.startAt, Date.now(), true) + '</span></div>';
-            actionBtn = '<button class="btn gr" style="flex:1;padding:10px;font-size:14px" onclick="acceptItem(\'' + x.id + '\',\'' + (x.productId || '') + '\')">✅ Qabul qildim (Tugatish)</button>';
-          } else {
-            statusBox = '<div style="margin:8px 0;padding:10px;background:#dcfce7;border:1px solid #16a34a;border-radius:8px;color:#166534;font-size:15px;font-weight:700">' +
-              '🛠️ ' + x.productName + ' — ' + calcDuration(x.startAt, x.endAt, false) + ' ishladi' +
-              '<div style="font-size:12px;font-weight:400;margin-top:4px">Oldi: ' + fmtTime(x.startAt) + ' | Olib keldi: ' + fmtTime(x.endAt) + '</div></div>';
-          }
-
-          return '<div class="or" style="border-left:5px solid ' + (x.endAt ? '#16a34a' : (x.startAt ? '#f59e0b' : '#2563eb')) + '">' +
-            '<b>🛠️ ' + x.productName + '</b><br>' +
-            '👤 ' + x.custName + ' — <a href="tel:' + x.custPhone + '" style="font-weight:700;color:#2563eb">' + x.custPhone + '</a><br>' +
-            '📍 Uy manzili: <b>' + (x.custNote || '-') + '</b><br>' +
-            statusBox +
-            '<div style="display:flex;gap:6px;margin-top:8px">' + actionBtn +
-            '<button class="btn rd" onclick="delO(\'' + x.id + '\')">O‘chirish</button></div>' +
-          '</div>';
-        }).join('') : 'Buyurtmalar yo‘q.';
-      });
-    }
-  }, 450);
-})();
-</script>
-<!-- TAYMER VA BERDIM/QABUL QILDIM QO'SHIMCHA MODULI -->
-<script>
-(function() {
-    let timers = JSON.parse(localStorage.getItem('kamfort_timers')) || {};
-
-    function saveTimers() {
-        localStorage.setItem('kamfort_timers', JSON.stringify(timers));
-    }
-
-    function formatTime(ms) {
-        if (!ms || ms < 0) return "00:00:00";
-        let s = Math.floor(ms / 1000);
-        let h = Math.floor(s / 3600);
-        let m = Math.floor((s % 3600) / 60);
-        let sec = s % 60;
-        return [h, m, sec].map(v => v < 10 ? "0" + v : v).join(":");
-    }
-
-    function enhanceCards() {
-        // Sahifadagi barcha tugmalarni tekshirish
-        document.querySelectorAll('button').forEach(btn => {
-            let txt = btn.innerText.trim().toLowerCase();
-            let card = btn.closest('div');
-            if (!card) return;
-
-            // Har bir kartochka uchun unikal nom topish
-            let titleEl = card.querySelector('h3, h4, b, strong') || card;
-            let itemKey = titleEl.innerText.split('\n')[0].trim();
-            if (!itemKey) return;
-
-            // 1. "Band qilish" tugmasini "Berdim" ga o'zgartirish
-            if (txt.includes('band qilish') && !btn.dataset.upgraded) {
-                btn.dataset.upgraded = "1";
-                btn.innerText = "Berdim (Taymerni yoqish)";
-                btn.style.background = "#16a34a";
-                btn.style.color = "#fff";
-
-                btn.addEventListener('click', function() {
-                    let mijoz = prompt("Mijoz ismi yoki telefoni:", "Mijoz");
-                    timers[itemKey] = {
-                        start: Date.now(),
-                        client: mijoz || "Mijoz"
-                    };
-                    saveTimers();
-                }, true);
-            }
-
-            // 2. "Bo'shatish" tugmasini "Qabul qildim" ga o'zgartirish
-            if ((txt.includes("bo'shatish") || txt.includes("boshatish")) && !btn.dataset.upgraded) {
-                btn.dataset.upgraded = "1";
-                btn.innerText = "Qabul qildim (Hisoblash)";
-                btn.style.background = "#dc2626";
-                btn.style.color = "#fff";
-
-                btn.addEventListener('click', function() {
-                    if (timers[itemKey]) {
-                        let otganVaqt = formatTime(Date.now() - timers[itemKey].start);
-                        alert("Mijoz: " + timers[itemKey].client + "\nIshlagan vaqti: " + otganVaqt);
-                        delete timers[itemKey];
-                        saveTimers();
-                    }
-                }, true);
-            }
-
-            // 3. Band bo'lgan uskuna ustiga jonli soat chiqarish
-            if (timers[itemKey] && !card.querySelector('.live-timer-box')) {
-                let box = document.createElement('div');
-                box.className = 'live-timer-box';
-                box.dataset.key = itemKey;
-                box.style.cssText = "background:#fffbeb;border:1px solid #f59e0b;padding:6px;margin:6px 0;border-radius:6px;text-align:center;font-weight:bold;color:#b45309;font-family:monospace;font-size:15px;";
-                btn.parentNode.insertBefore(box, btn);
-            }
-        });
-    }
-
-    // Har soniyada soatni yangilab turish
-    setInterval(() => {
-        enhanceCards();
-        document.querySelectorAll('.live-timer-box').forEach(box => {
-            let key = box.dataset.key;
-            if (timers[key]) {
-                let elapsed = Date.now() - timers[key].start;
-                box.innerHTML = `⏳ ${timers[key].client}: <span>${formatTime(elapsed)}</span>`;
-            } else {
-                box.remove();
-            }
-        });
-    }, 1000);
-})();
-</script>
-
-<!-- TAYMER VA BERDIM/QABUL QILDIM QO'SHIMCHA MODULI -->
-<script>
-(function() {
-    let timers = JSON.parse(localStorage.getItem('kamfort_timers')) || {};
-
-    function saveTimers() {
-        localStorage.setItem('kamfort_timers', JSON.stringify(timers));
-    }
-
-    function formatTime(ms) {
-        if (!ms || ms < 0) return "00:00:00";
-        let s = Math.floor(ms / 1000);
-        let h = Math.floor(s / 3600);
-        let m = Math.floor((s % 3600) / 60);
-        let sec = s % 60;
-        return [h, m, sec].map(v => v < 10 ? "0" + v : v).join(":");
-    }
-
-    function enhanceCards() {
-        // Sahifadagi barcha tugmalarni tekshirish
-        document.querySelectorAll('button').forEach(btn => {
-            let txt = btn.innerText.trim().toLowerCase();
-            let card = btn.closest('div');
-            if (!card) return;
-
-            // Har bir kartochka uchun unikal nom topish
-            let titleEl = card.querySelector('h3, h4, b, strong') || card;
-            let itemKey = titleEl.innerText.split('\n')[0].trim();
-            if (!itemKey) return;
-
-            // 1. "Band qilish" tugmasini "Berdim" ga o'zgartirish
-            if (txt.includes('band qilish') && !btn.dataset.upgraded) {
-                btn.dataset.upgraded = "1";
-                btn.innerText = "Berdim (Taymerni yoqish)";
-                btn.style.background = "#16a34a";
-                btn.style.color = "#fff";
-
-                btn.addEventListener('click', function() {
-                    let mijoz = prompt("Mijoz ismi yoki telefoni:", "Mijoz");
-                    timers[itemKey] = {
-                        start: Date.now(),
-                        client: mijoz || "Mijoz"
-                    };
-                    saveTimers();
-                }, true);
-            }
-
-            // 2. "Bo'shatish" tugmasini "Qabul qildim" ga o'zgartirish
-            if ((txt.includes("bo'shatish") || txt.includes("boshatish")) && !btn.dataset.upgraded) {
-                btn.dataset.upgraded = "1";
-                btn.innerText = "Qabul qildim (Hisoblash)";
-                btn.style.background = "#dc2626";
-                btn.style.color = "#fff";
-
-                btn.addEventListener('click', function() {
-                    if (timers[itemKey]) {
-                        let otganVaqt = formatTime(Date.now() - timers[itemKey].start);
-                        alert("Mijoz: " + timers[itemKey].client + "\nIshlagan vaqti: " + otganVaqt);
-                        delete timers[itemKey];
-                        saveTimers();
-                    }
-                }, true);
-            }
-
-            // 3. Band bo'lgan uskuna ustiga jonli soat chiqarish
-            if (timers[itemKey] && !card.querySelector('.live-timer-box')) {
-                let box = document.createElement('div');
-                box.className = 'live-timer-box';
-                box.dataset.key = itemKey;
-                box.style.cssText = "background:#fffbeb;border:1px solid #f59e0b;padding:6px;margin:6px 0;border-radius:6px;text-align:center;font-weight:bold;color:#b45309;font-family:monospace;font-size:15px;";
-                btn.parentNode.insertBefore(box, btn);
-            }
-        });
-    }
-
-    // Har soniyada soatni yangilab turish
-    setInterval(() => {
-        enhanceCards();
-        document.querySelectorAll('.live-timer-box').forEach(box => {
-            let key = box.dataset.key;
-            if (timers[key]) {
-                let elapsed = Date.now() - timers[key].start;
-                box.innerHTML = `⏳ ${timers[key].client}: <span>${formatTime(elapsed)}</span>`;
-            } else {
-                box.remove();
-            }
-        });
-    }, 1000);
-})();
-</script>
-(function() {
-    let timers = JSON.parse(localStorage.getItem('kamfort_timers')) || {};
-
-    function saveTimers() {
-        localStorage.setItem('kamfort_timers', JSON.stringify(timers));
-    }
-
-    function formatTime(ms) {
-        if (!ms || ms < 0) return "00:00:00";
-        let s = Math.floor(ms / 1000);
-        let h = Math.floor(s / 3600);
-        let m = Math.floor((s % 3600) / 60);
-        let sec = s % 60;
-        return [h, m, sec].map(v => v < 10 ? "0" + v : v).join(":");
-    }
-
-    function enhanceCards() {
-        document.querySelectorAll('button').forEach(btn => {
-            let txt = btn.innerText.trim().toLowerCase();
-            // Kartochkani topish (kamida narx va nom bor blok)
-            let card = btn.parentElement;
-            while (card && card.parentElement && !card.innerText.includes("so'm") && !card.innerText.includes("so‘m")) {
-                card = card.parentElement;
-            }
-            if (!card || card === document.body) return;
-
-            // Tovar nomi va narxini olish
-            let lines = card.innerText.split('\n').map(l => l.trim()).filter(Boolean);
-            let priceLine = lines.find(l => l.includes("so'm") || l.includes("so‘m")) || "";
-            let dailyPrice = Number(priceLine.replace(/[^\d]/g, '')) || 0;
-            let titleLine = lines.find(l => !l.includes("BO‘SH") && !l.includes("BAND") && !l.includes("so'm") && !l.includes("so‘m") && l !== "Kamfort") || "Uskuna";
-            let itemKey = titleLine + "_" + dailyPrice;
-
-            // 1. Sariq "Band" tugmasini "Berdim" ga aylantirish
-            if (txt === 'band' && !btn.dataset.upgraded) {
-                btn.dataset.upgraded = "1";
-                btn.innerText = "Berdim (Taymer)";
-                btn.style.background = "#16a34a";
-                btn.style.color = "#fff";
-
-                btn.addEventListener('click', function() {
-                    let mijoz = prompt("Mijoz ismi yoki telefoni:", "Mijoz");
-                    timers[itemKey] = {
-                        start: Date.now(),
-                        client: mijoz || "Mijoz",
-                        price: dailyPrice
-                    };
-                    saveTimers();
-                }, true);
-            }
-
-            // 2. Band bo'lgandan keyingi "Bo'sh" / "Bo'shatish" tugmasini "Qabul qildim" ga aylantirish
-            if ((txt === "bo'sh" || txt === "bo‘sh" || txt.includes("bo'shatish") || txt.includes("bo‘shatish")) && !btn.dataset.upgraded) {
-                btn.dataset.upgraded = "1";
-                btn.innerText = "Qabul qildim";
-                btn.style.background = "#2563eb";
-                btn.style.color = "#fff";
-
-                btn.addEventListener('click', function() {
-                    if (timers[itemKey]) {
-                        let elapsed = Date.now() - timers[itemKey].start;
-                        let days = Math.max(1, Math.ceil(elapsed / (1000 * 60 * 60 * 24)));
-                        let total = days * (timers[itemKey].price || dailyPrice);
-                        alert(
-                            "Mijoz: " + timers[itemKey].client +
-                            "\nIshlagan vaqti: " + formatTime(elapsed) +
-                            "\nHisoblangan kun: " + days + " kun" +
-                            "\nJami summa: " + total.toLocaleString() + " so'm"
-                        );
-                        delete timers[itemKey];
-                        saveTimers();
-                    }
-                }, true);
-            }
-
-            // 3. Jonli taymer qutisini chiqarish
-            if (timers[itemKey] && !card.querySelector('.live-timer-box')) {
-                let box = document.createElement('div');
-                box.className = 'live-timer-box';
-                box.dataset.key = itemKey;
-                box.style.cssText = "background:#fffbeb;border:1px solid #f59e0b;padding:8px;margin:8px 0;border-radius:6px;text-align:center;font-weight:bold;color:#b45309;font-family:monospace;font-size:15px;";
-                card.insertBefore(box, btn.parentElement);
-            }
-        });
-    }
-
-    setInterval(() => {
-        enhanceCards();
-        document.querySelectorAll('.live-timer-box').forEach(box => {
-            let key = box.dataset.key;
-            if (timers[key]) {
-                let elapsed = Date.now() - timers[key].start;
-                box.innerHTML = `⏳ ${timers[key].client}: <span>${formatTime(elapsed)}</span>`;
-            } else {
-                box.remove();
-            }
-        });
-    }, 1000);
-})();
-
-<script src="taymer.js"></script>
+function qabulQildim(id) {
+  let it = db.items.find(x => x.id === id);
+  if (!it) return;
+  let ms = Date.now() - it.start;
+  let div = it.unit === 'soat' ? 3600000 : 86400000;
+  let count = Math.max(1, Math.ceil(ms / div));
+  let total = count * it.price;
 
