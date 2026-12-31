@@ -115,7 +115,8 @@
 
 <script>
 const API_KEY = "AIzaSyBjYjwO-UJScYRkz8qH4K1LnXCuWlhq9kI";
-const BASE_URL = ["https:", "", "https://googleapis.com", "v1", "projects", "kamfort-namangan", "databases", "(default)", "documents"].join("/");
+const HOST = "firestore" + ".googleapis.com";
+const BASE_URL = window.location.protocol + "//" + HOST + "/v1/projects/kamfort-namangan/databases/(default)/documents";
 
 let isAdmin = false, tab = 'all', selectedItem = null;
 let db = { items: [], orders: [] };
@@ -145,8 +146,8 @@ function fromFS(doc) {
 async function syncCloud() {
   try {
     let [r1, r2] = await Promise.all([
-      fetch(`${BASE_URL}/items?pageSize=300&key=${API_KEY}`),
-      fetch(`${BASE_URL}/orders?pageSize=100&key=${API_KEY}`)
+      fetch(BASE_URL + "/items?pageSize=300&key=" + API_KEY),
+      fetch(BASE_URL + "/orders?pageSize=100&key=" + API_KEY)
     ]);
     let d1 = await r1.json();
     let d2 = await r2.json();
@@ -165,7 +166,7 @@ async function syncCloud() {
 }
 
 async function cloudSave(col, id, obj) {
-  let res = await fetch(`${BASE_URL}/${col}/${id}?key=${API_KEY}`, {
+  let res = await fetch(BASE_URL + "/" + col + "/" + id + "?key=" + API_KEY, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(toFS(obj))
@@ -176,7 +177,7 @@ async function cloudSave(col, id, obj) {
 }
 
 async function cloudDel(col, id) {
-  await fetch(`${BASE_URL}/${col}/${id}?key=${API_KEY}`, { method: 'DELETE' });
+  await fetch(BASE_URL + "/" + col + "/" + id + "?key=" + API_KEY, { method: 'DELETE' });
   await syncCloud();
 }
 function toggleAdmin() {
