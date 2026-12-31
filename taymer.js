@@ -79,3 +79,5 @@
         });
     }, 1000);
 })();
+<script src="taymer.js"></script>
+
