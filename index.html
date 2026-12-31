@@ -51,7 +51,7 @@
 <body>
 <header>
   <div class="top-row">
-    <h1>Kamfort Namangan <span class="sync-dot" id="syncStatus">● Bulut</span></h1>
+    <h1>Kamfort Namangan <span class="sync-dot" id="syncStatus">● Bulut...</span></h1>
     <button class="btn btn-admin" onclick="toggleAdmin()">Admin</button>
   </div>
   <div class="phones">
@@ -117,12 +117,13 @@
 <script src="https://gstatic.com"></script>
 <script>
 const firebaseConfig = {
-  apiKey: "AIzaSyA2rR2B44_341990151162",
-  authDomain: "https://firebaseapp.com",
-  projectId: "kamfortnamangan",
-  storageBucket: "kamfortnamangan.firebasestorage.app",
-  messagingSenderId: "341990151162",
-  appId: "1:341990151162:web:kamfort"
+  apiKey: "AIzaSyBjYjwO-UJScYRkz8qH4K1LnXCuWlhq9kI",
+  authDomain: "kamfort-namangan.firebaseapp.com",
+  projectId: "kamfort-namangan",
+  storageBucket: "kamfort-namangan.firebasestorage.app",
+  messagingSenderId: "864276612276",
+  appId: "1:864276612276:web:3c775991a9ca6352b4c3e1",
+  measurementId: "G-1V7MDK08HR"
 };
 firebase.initializeApp(firebaseConfig);
 const cloud = firebase.firestore();
@@ -137,7 +138,8 @@ itemsRef.orderBy('id', 'desc').onSnapshot(snap => {
   document.getElementById('syncStatus').innerText = '● Bulut ulangan';
   render();
 }, err => {
-  document.getElementById('syncStatus').innerText = '● Xato';
+  document.getElementById('syncStatus').innerText = '● Xato: ' + err.code;
+  render();
 });
 
 ordersRef.orderBy('id', 'desc').onSnapshot(snap => {
@@ -206,10 +208,14 @@ function addProduct() {
 
 async function pushItem(type, name, p1h, p3h, p1d, price, img) {
   let id = Date.now();
-  await itemsRef.doc(String(id)).set({ id, type, name, p1h, p3h, p1d, price, img, status: 'bosh', start: null, client: '' });
-  ['pName','p1h','p3h','p1d','pPrice','pImg'].forEach(el => document.getElementById(el).value = '');
+  try {
+    await itemsRef.doc(String(id)).set({ id, type, name, p1h, p3h, p1d, price, img, status: 'bosh', start: null, client: '' });
+    ['pName','p1h','p3h','p1d','pPrice','pImg'].forEach(el => document.getElementById(el).value = '');
+    alert("Bulutga saqlandi!");
+  } catch (e) {
+    alert("Saqlashda xato: " + e.message);
+  }
   document.getElementById('saveBtn').innerText = "Saqlash";
-  alert("Bulutga saqlandi!");
 }
 
 function calcPrice(it, ms) {
@@ -272,6 +278,7 @@ async function submitOrder() {
   if (!name || !phone) return alert("Ism va telefon raqamingizni yozing!");
   let id = Date.now();
   await ordersRef.doc(String(id)).set({ id, item: selectedItem.name, type: selectedItem.type === 'ijara' ? 'Ijara' : 'Savdo', name, phone, qty, addr, time: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) });
+  ['cName','cPhone','cQty','cAddr'].forEach(i => document.getElementById(i).value = '');
   closeModal(); alert("Buyurtmangiz adminga yuborildi!");
 }
 
