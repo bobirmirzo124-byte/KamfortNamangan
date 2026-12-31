@@ -71,3 +71,111 @@ function opn(id){sel=items.find(function(x){return x.id===id});st.innerText=sel.
 async function snd(){if(!cn.value||!cp.value)return alert("Ism va telefonni yozing!");await db.collection("orders").add({productId:sel.id,productName:sel.n,custName:cn.value,custPhone:cp.value,custDays:cd.value,custNote:cm.value,createdAt:Date.now()});om.classList.remove('o');cn.value='';cp.value='';cd.value='';cm.value='';alert("✅ Buyurtma yuborildi!")}
 async function delO(id){if(confirm("O'chirilsinmi?"))await db.collection("orders").doc(id).delete()}
 </script>
+
+<script>
+var imgB64 = '';
+(function() {
+  var addBox = document.getElementById('va');
+  var imgIn = document.getElementById('ii');
+  if (addBox && imgIn) {
+    var fIn = document.createElement('input');
+    fIn.type = 'file';
+    fIn.accept = 'image/*';
+    fIn.onchange = function() {
+      var f = fIn.files[0];
+      if (!f) return;
+      var r = new FileReader();
+      r.onload = function(e) {
+        var im = new Image();
+        im.onload = function() {
+          var c = document.createElement('canvas');
+          var w = 400, h = Math.round(im.height * (w / im.width));
+          c.width = w; c.height = h;
+          c.getContext('2d').drawImage(im, 0, 0, w, h);
+          imgB64 = c.toDataURL('image/jpeg', 0.7);
+          imgIn.value = imgB64;
+        };
+        im.src = e.target.result;
+      };
+      r.readAsDataURL(f);
+    };
+    addBox.insertBefore(fIn, imgIn);
+    imgIn.placeholder = "Rasm tanlandi (yoki havola yozing)";
+  }
+
+  var mIn = document.getElementById('cm');
+  if (mIn) mIn.placeholder = "Uy manzili (Mahalla, ko'cha, uy raqami)";
+
+  var origDraw = window.draw;
+  window.draw = function() {
+    origDraw();
+    document.querySelectorAll('#gd img').forEach(function(el, idx) {
+      var f = items.filter(function(i) {
+        return (cat === 'all' || i.t === cat) && (!q || (i.n || '').toLowerCase().indexOf(q) !== -1);
+      });
+      if (f[idx] && f[idx].i && f[idx].i.indexOf('data:image') === 0) {
+        el.src = f[idx].i;
+      }
+    });
+  };
+
+  function fmt(ts) {
+    if (!ts) return '-';
+    var d = new Date(ts), p = function(n) { return n < 10 ? '0' + n : n; };
+    return p(d.getDate()) + '.' + p(d.getMonth() + 1) + ' <b>' + p(d.getHours()) + ':' + p(d.getMinutes()) + '</b>';
+  }
+
+  function diff(t1, t2) {
+    var m = Math.max(1, Math.round((t2 - t1) / 60000));
+    var h = Math.floor(m / 60), rm = m % 60, dy = Math.floor(h / 24), rh = h % 24;
+    return (dy ? dy + ' kun ' : '') + (rh ? rh + ' soat ' : '') + rm + ' daqiqa';
+  }
+
+  window.takeOut = async function(oid, pid) {
+    await db.collection("orders").doc(oid).update({ startAt: Date.now() });
+    if (pid) {
+      await db.collection("items").doc(pid).update({ s: 'band' });
+      var f = items.find(function(x) { return x.id === pid; });
+      if (f) f.s = 'band';
+      draw();
+    }
+    alert("▶️ Olib ketish soati yozildi va uskuna BAND qilindi!");
+  };
+
+  window.bringBack = async function(oid, pid) {
+    await db.collection("orders").doc(oid).update({ endAt: Date.now() });
+    if (pid) {
+      await db.collection("items").doc(pid).update({ s: 'bosh' });
+      var f = items.find(function(x) { return x.id === pid; });
+      if (f) f.s = 'bosh';
+      draw();
+    }
+    alert("⏹️ Olib kelish soati yozildi va uskuna BO'SH holatiga qaytdi!");
+  };
+
+  var waitDb = setInterval(function() {
+    if (window.db) {
+      clearInterval(waitDb);
+      db.collection("orders").orderBy("createdAt", "desc").onSnapshot(function(o) {
+        var l = o.docs.map(function(d) { return Object.assign({ id: d.id }, d.data()); });
+        oc.innerText = l.length;
+        vo.innerHTML = l.length ? l.map(function(x) {
+          var tInfo = '📩 Buyurtma: ' + fmt(x.createdAt) + '<br>';
+          if (x.startAt) tInfo += '▶️ Olib ketdi: ' + fmt(x.startAt) + '<br>';
+          if (x.endAt) tInfo += '⏹️ Olib keldi: ' + fmt(x.endAt) + '<br>⏱️ Jami: <b>' + diff(x.startAt, x.endAt) + '</b>';
+          var b = '';
+          if (!x.startAt) b += '<button class="btn yl" onclick="takeOut(\'' + x.id + '\',\'' + (x.productId || '') + '\')">▶️ Olib ketdi (Soat)</button>';
+          else if (!x.endAt) b += '<button class="btn gr" onclick="bringBack(\'' + x.id + '\',\'' + (x.productId || '') + '\')">⏹️ Olib keldi (Tugatish)</button>';
+          b += '<button class="btn rd" onclick="delO(\'' + x.id + '\')">O‘chirish</button>';
+          return '<div class="or" style="border-left:5px solid ' + (x.endAt ? '#16a34a' : (x.startAt ? '#f59e0b' : '#2563eb')) + '">' +
+            '<b>🛠️ ' + x.productName + '</b><br>' +
+            '👤 ' + x.custName + ' — <a href="tel:' + x.custPhone + '">' + x.custPhone + '</a><br>' +
+            '📍 Uy manzili: <b>' + (x.custNote || '-') + '</b><br>' +
+            '📦 Muddat: ' + (x.custDays || '-') + '<br>' + tInfo +
+            '<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">' + b + '</div></div>';
+        }).join('') : 'Buyurtmalar yo‘q.';
+      });
+    }
+  }, 300);
+})();
+</script>
