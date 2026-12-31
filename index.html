@@ -12,11 +12,12 @@
   h1{margin:0;font-size:19px;color:#facc15}
   .phones{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   .phones a{background:#1e293b;color:#38bdf8;text-decoration:none;font-size:12px;padding:4px 8px;border-radius:6px;border:1px solid #334155}
-  .btn{border:none;border-radius:8px;padding:10px 14px;font-weight:600;cursor:pointer;font-size:14px}
+  .btn{border:none;border-radius:8px;padding:9px 12px;font-weight:600;cursor:pointer;font-size:13px}
   .btn-admin{background:#f59e0b;color:#000}
   .btn-primary{background:#2563eb;color:#fff;width:100%}
   .btn-green{background:#16a34a;color:#fff;width:100%}
   .btn-red{background:#dc2626;color:#fff;width:100%}
+  .btn-warn{background:#ea580c;color:#fff;width:100%}
   .btn-gray{background:#e2e8f0;color:#334155}
   .wrap{max-width:960px;margin:14px auto;padding:0 12px}
   .search{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:12px;font-size:15px}
@@ -30,14 +31,16 @@
   .badge{display:inline-block;padding:4px 9px;border-radius:6px;font-size:12px;font-weight:700;margin-bottom:6px}
   .b-free{background:#dcfce7;color:#166534}
   .b-busy{background:#fee2e2;color:#991b1b}
+  .b-broken{background:#ffedd5;color:#9a3412;border:1px solid #f97316}
   .title{font-size:17px;font-weight:700;margin:4px 0}
-  .price{font-size:15px;font-weight:700;color:#0f172a;margin-bottom:10px}
+  .tariffs{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px;font-size:13px;margin-bottom:10px;line-height:1.5}
   .timer-box{background:#fffbeb;border:1px solid #f59e0b;border-radius:8px;padding:8px;text-align:center;margin-bottom:10px}
   .timer-val{font-size:18px;font-weight:800;color:#b45309;font-family:monospace}
   .actions{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+  .row2{display:flex;gap:6px}
   .admin-box{display:none;background:#fff;border:2px solid #f59e0b;border-radius:12px;padding:14px;margin-bottom:16px}
   .admin-box input,.admin-box select{width:100%;padding:10px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:8px}
-  .admin-nav{display:flex;gap:8px;margin-bottom:12px}
+  .admin-nav{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
   .order-card{background:#fefce8;border:1px solid #fde047;padding:10px;border-radius:8px;margin-bottom:8px;font-size:14px}
   .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;align-items:center;justify-content:center;padding:14px}
   .modal-content{background:#fff;border-radius:12px;padding:16px;width:100%;max-width:400px}
@@ -56,19 +59,29 @@
     <a href="tel:+998913558915">📞 +998 91 355 89 15</a>
   </div>
 </header>
+
 <div class="wrap">
   <div class="admin-box" id="adminBox">
     <div class="admin-nav">
-      <button class="btn btn-primary" onclick="showAdminTab('orders')">Buyurtmalar (<span id="ordCount">0</span>)</button>
+      <button class="btn btn-primary" style="width:auto" onclick="showAdminTab('orders')">Buyurtmalar (<span id="ordCount">0</span>)</button>
       <button class="btn btn-gray" onclick="showAdminTab('add')">+ Qo'shish</button>
       <button class="btn btn-gray" onclick="showAdminTab('backup')">Fayl</button>
     </div>
     <div id="admOrders"></div>
     <div id="admAdd" style="display:none">
-      <select id="pType"><option value="ijara">Ijara uskunasi</option><option value="savdo">Qurilish moli</option></select>
+      <select id="pType" onchange="togglePriceFields()">
+        <option value="ijara">Ijara uskunasi (3 xil tarif)</option>
+        <option value="savdo">Qurilish moli (savdo)</option>
+      </select>
       <input type="text" id="pName" placeholder="Nomi (masalan: Perforator Bosch)">
-      <input type="number" id="pPrice" placeholder="Narxi (so'mda)">
-      <select id="pUnit"><option value="kun">kuniga</option><option value="soat">soatiga</option><option value="dona">dona</option></select>
+      <div id="ijaraPrices">
+        <input type="number" id="p1h" placeholder="1 soatgacha narxi (masalan: 10000)">
+        <input type="number" id="p3h" placeholder="3 soatgacha narxi (masalan: 15000)">
+        <input type="number" id="p1d" placeholder="1 kunlik narxi (masalan: 30000)">
+      </div>
+      <div id="savdoPrice" style="display:none">
+        <input type="number" id="pPrice" placeholder="Sotuv narxi (so'mda)">
+      </div>
       <input type="file" id="pImg" accept="image/*">
       <button class="btn btn-green" onclick="addProduct()">Saqlash</button>
     </div>
@@ -78,6 +91,7 @@
       <button class="btn btn-admin" style="width:100%" onclick="document.getElementById('impFile').click()">Fayldan tiklash</button>
     </div>
   </div>
+
   <input type="text" class="search" id="searchInp" placeholder="🔍 Qidirish..." oninput="render()">
   <div class="tabs">
     <div class="tab active" id="tAll" onclick="setTab('all')">Barchasi</div>
@@ -86,115 +100,13 @@
   </div>
   <div class="grid" id="grid"></div>
 </div>
+
 <div class="modal" id="ordModal">
   <div class="modal-content">
     <h3 style="margin-top:0" id="ordTitle">Buyurtma berish</h3>
     <input type="text" id="cName" placeholder="Ismingiz">
     <input type="tel" id="cPhone" placeholder="Telefon raqamingiz">
-    <input type="text" id="cQty" placeholder="Soni yoki necha kun/soatga?">
-    <textarea id="cAddr" rows="2" placeholder="Manzil"></textarea>
-    <button class="btn btn-primary" onclick="submitOrder()">Yuborish</button>
-    <button class="btn btn-gray" style="width:100%;margin-top:6px" onclick="closeModal()">Bekor qilish</button>
-  </div>
-</div>
-<script src="app1.js"></script>
-<script src="app2.js"></script>
-</body>
-</html>
-<!DOCTYPE html>
-<html lang="uz">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kamfort Namangan</title>
-<style>
-  *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
-  body{margin:0;background:#f1f5f9;color:#1e293b;padding-bottom:40px}
-  header{background:#0f172a;color:#fff;padding:14px 16px;position:sticky;top:0;z-index:10}
-  .top-row{display:flex;justify-content:space-between;align-items:center}
-  h1{margin:0;font-size:19px;color:#facc15}
-  .phones{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-  .phones a{background:#1e293b;color:#38bdf8;text-decoration:none;font-size:12px;padding:4px 8px;border-radius:6px;border:1px solid #334155}
-  .btn{border:none;border-radius:8px;padding:10px 14px;font-weight:600;cursor:pointer;font-size:14px}
-  .btn-admin{background:#f59e0b;color:#000}
-  .btn-primary{background:#2563eb;color:#fff;width:100%}
-  .btn-green{background:#16a34a;color:#fff;width:100%}
-  .btn-red{background:#dc2626;color:#fff;width:100%}
-  .btn-gray{background:#e2e8f0;color:#334155}
-  .wrap{max-width:960px;margin:14px auto;padding:0 12px}
-  .search{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:12px;font-size:15px}
-  .tabs{display:flex;gap:8px;margin-bottom:14px}
-  .tab{flex:1;text-align:center;padding:11px;background:#fff;border-radius:10px;font-weight:700;cursor:pointer;border:2px solid transparent}
-  .tab.active{border-color:#2563eb;color:#2563eb;background:#eff6ff}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
-  .card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.07);display:flex;flex-direction:column;justify-content:space-between}
-  .card img,.no-img{width:100%;height:170px;object-fit:cover;background:#e2e8f0;display:flex;align-items:center;justify-content:center;color:#64748b;font-weight:700}
-  .card-body{padding:12px}
-  .badge{display:inline-block;padding:4px 9px;border-radius:6px;font-size:12px;font-weight:700;margin-bottom:6px}
-  .b-free{background:#dcfce7;color:#166534}
-  .b-busy{background:#fee2e2;color:#991b1b}
-  .title{font-size:17px;font-weight:700;margin:4px 0}
-  .price{font-size:15px;font-weight:700;color:#0f172a;margin-bottom:10px}
-  .timer-box{background:#fffbeb;border:1px solid #f59e0b;border-radius:8px;padding:8px;text-align:center;margin-bottom:10px}
-  .timer-val{font-size:18px;font-weight:800;color:#b45309;font-family:monospace}
-  .actions{display:flex;flex-direction:column;gap:6px;margin-top:8px}
-  .admin-box{display:none;background:#fff;border:2px solid #f59e0b;border-radius:12px;padding:14px;margin-bottom:16px}
-  .admin-box input,.admin-box select{width:100%;padding:10px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:8px}
-  .admin-nav{display:flex;gap:8px;margin-bottom:12px}
-  .order-card{background:#fefce8;border:1px solid #fde047;padding:10px;border-radius:8px;margin-bottom:8px;font-size:14px}
-  .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;align-items:center;justify-content:center;padding:14px}
-  .modal-content{background:#fff;border-radius:12px;padding:16px;width:100%;max-width:400px}
-  .modal-content input,.modal-content textarea{width:100%;padding:10px;margin:6px 0 10px;border:1px solid #cbd5e1;border-radius:8px}
-</style>
-</head>
-<body>
-<header>
-  <div class="top-row">
-    <h1>Kamfort Namangan</h1>
-    <button class="btn btn-admin" onclick="toggleAdmin()">Admin</button>
-  </div>
-  <div class="phones">
-    <a href="tel:+998943091338">📞 +998 94 309 13 38</a>
-    <a href="tel:+998509006565">📞 +998 50 900 65 65</a>
-    <a href="tel:+998913558915">📞 +998 91 355 89 15</a>
-  </div>
-</header>
-<div class="wrap">
-  <div class="admin-box" id="adminBox">
-    <div class="admin-nav">
-      <button class="btn btn-primary" onclick="showAdminTab('orders')">Buyurtmalar (<span id="ordCount">0</span>)</button>
-      <button class="btn btn-gray" onclick="showAdminTab('add')">+ Qo'shish</button>
-      <button class="btn btn-gray" onclick="showAdminTab('backup')">Fayl</button>
-    </div>
-    <div id="admOrders"></div>
-    <div id="admAdd" style="display:none">
-      <select id="pType"><option value="ijara">Ijara uskunasi</option><option value="savdo">Qurilish moli</option></select>
-      <input type="text" id="pName" placeholder="Nomi (masalan: Perforator Bosch)">
-      <input type="number" id="pPrice" placeholder="Narxi (so'mda)">
-      <select id="pUnit"><option value="kun">kuniga</option><option value="soat">soatiga</option><option value="dona">dona</option></select>
-      <input type="file" id="pImg" accept="image/*">
-      <button class="btn btn-green" onclick="addProduct()">Saqlash</button>
-    </div>
-    <div id="admBackup" style="display:none">
-      <button class="btn btn-green" onclick="exportDB()" style="margin-bottom:8px">kamfort-baza.json yuklab olish</button>
-      <input type="file" id="impFile" accept=".json" onchange="importDB(event)" style="display:none">
-      <button class="btn btn-admin" style="width:100%" onclick="document.getElementById('impFile').click()">Fayldan tiklash</button>
-    </div>
-  </div>
-  <input type="text" class="search" id="searchInp" placeholder="🔍 Qidirish..." oninput="render()">
-  <div class="tabs">
-    <div class="tab active" id="tAll" onclick="setTab('all')">Barchasi</div>
-    <div class="tab" id="tIjara" onclick="setTab('ijara')">Ijara</div>
-    <div class="tab" id="tSavdo" onclick="setTab('savdo')">Savdo</div>
-  </div>
-  <div class="grid" id="grid"></div>
-</div>
-<div class="modal" id="ordModal">
-  <div class="modal-content">
-    <h3 style="margin-top:0" id="ordTitle">Buyurtma berish</h3>
-    <input type="text" id="cName" placeholder="Ismingiz">
-    <input type="tel" id="cPhone" placeholder="Telefon raqamingiz">
-    <input type="text" id="cQty" placeholder="Soni yoki necha kun/soatga?">
+    <input type="text" id="cQty" placeholder="Soni yoki necha soat/kunga?">
     <textarea id="cAddr" rows="2" placeholder="Manzil"></textarea>
     <button class="btn btn-primary" onclick="submitOrder()">Yuborish</button>
     <button class="btn btn-gray" style="width:100%;margin-top:6px" onclick="closeModal()">Bekor qilish</button>
@@ -202,10 +114,10 @@
 </div>
 <script>
 let isAdmin = false, tab = 'all', selectedItem = null;
-let db = JSON.parse(localStorage.getItem('kamfort_v2')) || { items: [], orders: [] };
+let db = JSON.parse(localStorage.getItem('kamfort_v3')) || { items: [], orders: [] };
 
 function save() {
-  localStorage.setItem('kamfort_v2', JSON.stringify(db));
+  localStorage.setItem('kamfort_v3', JSON.stringify(db));
   let oc = document.getElementById('ordCount');
   if (oc) oc.innerText = db.orders.length;
 }
@@ -224,6 +136,12 @@ function showAdminTab(name) {
   if (name === 'orders') renderOrders();
 }
 
+function togglePriceFields() {
+  let t = document.getElementById('pType').value;
+  document.getElementById('ijaraPrices').style.display = t === 'ijara' ? 'block' : 'none';
+  document.getElementById('savdoPrice').style.display = t === 'savdo' ? 'block' : 'none';
+}
+
 function setTab(t) {
   tab = t;
   ['tAll','tIjara','tSavdo'].forEach(id => document.getElementById(id).classList.remove('active'));
@@ -234,10 +152,15 @@ function setTab(t) {
 function addProduct() {
   let type = document.getElementById('pType').value;
   let name = document.getElementById('pName').value.trim();
-  let price = Number(document.getElementById('pPrice').value);
-  let unit = document.getElementById('pUnit').value;
+  let p1h = Number(document.getElementById('p1h').value) || 0;
+  let p3h = Number(document.getElementById('p3h').value) || 0;
+  let p1d = Number(document.getElementById('p1d').value) || 0;
+  let price = Number(document.getElementById('pPrice').value) || 0;
   let file = document.getElementById('pImg').files[0];
-  if (!name || !price) return alert("Nomi va narxini kiriting!");
+
+  if (!name) return alert("Nomini kiriting!");
+  if (type === 'ijara' && (!p1h || !p3h || !p1d)) return alert("Uchala ijara narxini (1 soat, 3 soat, 1 kun) kiriting!");
+  if (type === 'savdo' && !price) return alert("Narxini kiriting!");
 
   if (file) {
     let reader = new FileReader();
@@ -248,21 +171,30 @@ function addProduct() {
         let scale = Math.min(1, 500 / img.width);
         c.width = img.width * scale; c.height = img.height * scale;
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        pushItem(type, name, price, unit, c.toDataURL('image/jpeg', 0.7));
+        pushItem(type, name, p1h, p3h, p1d, price, c.toDataURL('image/jpeg', 0.7));
       };
       img.src = e.target.result;
     };
     reader.readAsDataURL(file);
-  } else pushItem(type, name, price, unit, "");
+  } else pushItem(type, name, p1h, p3h, p1d, price, "");
 }
 
-function pushItem(type, name, price, unit, img) {
-  db.items.unshift({ id: Date.now(), type, name, price, unit, img, status: 'bosh', start: null, client: '' });
+function pushItem(type, name, p1h, p3h, p1d, price, img) {
+  db.items.unshift({ id: Date.now(), type, name, p1h, p3h, p1d, price, img, status: 'bosh', start: null, client: '' });
   save();
-  document.getElementById('pName').value = '';
-  document.getElementById('pPrice').value = '';
-  document.getElementById('pImg').value = '';
+  ['pName','p1h','p3h','p1d','pPrice','pImg'].forEach(id => document.getElementById(id).value = '');
   alert("Qo'shildi!"); render();
+}
+
+function calcPrice(it, ms) {
+  let hrs = ms / 3600000;
+  if (hrs <= 1) return it.p1h;
+  if (hrs <= 3) return it.p3h;
+  if (hrs <= 24) return it.p1d;
+  let fullDays = Math.floor(hrs / 24);
+  let rem = hrs % 24;
+  let extra = rem === 0 ? 0 : rem <= 1 ? it.p1h : rem <= 3 ? it.p3h : it.p1d;
+  return (fullDays * it.p1d) + extra;
 }
 
 function berdim(id) {
@@ -278,13 +210,22 @@ function qabulQildim(id) {
   let it = db.items.find(x => x.id === id);
   if (!it) return;
   let ms = Date.now() - it.start;
-  let div = it.unit === 'soat' ? 3600000 : 86400000;
-  let count = Math.max(1, Math.ceil(ms / div));
-  let total = count * it.price;
-  if (confirm(`Mijoz: ${it.client}\nVaqt: ${fmt(ms)}\nHisob: ${count} ${it.unit} = ${total.toLocaleString()} so'm\n\nBo'shatasizmi?`)) {
+  let total = calcPrice(it, ms);
+  if (confirm(`Mijoz: ${it.client}\nIshlagan vaqti: ${fmt(ms)}\nHisoblangan summa: ${total.toLocaleString()} so'm\n\nUskunani qabul qilib BO'SH holatga qaytarasizmi?`)) {
     it.status = 'bosh'; it.start = null; it.client = '';
     save(); render();
   }
+}
+
+function toggleBroken(id) {
+  let it = db.items.find(x => x.id === id);
+  if (!it) return;
+  if (it.status === 'buzuq') { it.status = 'bosh'; }
+  else {
+    if (!confirm("Uskunani BUZUQ (nosoz) deb belgilaysizmi?")) return;
+    it.status = 'buzuq'; it.start = null; it.client = '';
+  }
+  save(); render();
 }
 
 function delItem(id) {
@@ -329,14 +270,35 @@ function render() {
   let list = db.items.filter(x => (tab === 'all' || x.type === tab) && x.name.toLowerCase().includes(q));
   let grid = document.getElementById('grid');
   if (!list.length) { grid.innerHTML = "Hozircha ma'lumot yo'q."; return; }
+
   grid.innerHTML = list.map(it => {
-    let busy = it.status === 'band';
+    let busy = it.status === 'band', broken = it.status === 'buzuq';
     let el = busy && it.start ? Date.now() - it.start : 0;
-    return `<div class="card">${it.img ? `<img src="${it.img}">` : `<div class="no-img">Kamfort</div>`}<div class="card-body">${it.type === 'ijara' ? `<span class="badge ${busy ? 'b-busy' : 'b-free'}">${busy ? '🔴 BAND' : '🟢 BO‘SH'}</span>` : `<span class="badge b-free">🛒 SOTUVDA</span>`}<div class="title">${it.name}</div><div class="price">${it.price.toLocaleString()} so'm / ${it.unit}</div>${it.type === 'ijara' && busy ? `<div class="timer-box"><div style="font-size:12px">${isAdmin ? it.client : 'Ijarada'}</div><div class="timer-val" id="tm-${it.id}">${fmt(el)}</div></div>` : ''}<div class="actions"><button class="btn btn-primary" onclick="openOrder(${it.id})">Buyurtma berish</button>${isAdmin && it.type === 'ijara' ? (!busy ? `<button class="btn btn-green" onclick="berdim(${it.id})">Berdim (Taymer)</button>` : `<button class="btn btn-red" onclick="qabulQildim(${it.id})">Qabul qildim</button>`) : ''}${isAdmin ? `<button class="btn btn-gray" onclick="delItem(${it.id})">O'chirish</button>` : ''}</div></div></div>`;
+    let curSum = busy ? calcPrice(it, el) : 0;
+
+    let badge = it.type === 'savdo' ? `<span class="badge b-free">🛒 SOTUVDA</span>`
+      : broken ? `<span class="badge b-broken">⚠️ BUZUQ (NOSOZ)</span>`
+      : busy ? `<span class="badge b-busy">🔴 BAND</span>`
+      : `<span class="badge b-free">🟢 BO‘SH</span>`;
+
+    let priceHtml = it.type === 'ijara'
+      ? `<div class="tariffs">⏱ 1 soatgacha: <b>${it.p1h.toLocaleString()} so'm</b><br>⏱ 3 soatgacha: <b>${it.p3h.toLocaleString()} so'm</b><br>📅 1 kunlik: <b>${it.p1d.toLocaleString()} so'm</b></div>`
+      : `<div class="tariffs">💰 Narxi: <b>${it.price.toLocaleString()} so'm</b></div>`;
+
+    return `<div class="card">${it.img ? `<img src="${it.img}">` : `<div class="no-img">Kamfort</div>`}<div class="card-body">${badge}<div class="title">${it.name}</div>${priceHtml}${it.type === 'ijara' && busy ? `<div class="timer-box"><div style="font-size:12px">${isAdmin ? it.client : 'Ijarada'}</div><div class="timer-val" id="tm-${it.id}">${fmt(el)}</div><div id="sm-${it.id}" style="font-size:12px;margin-top:2px">Joriy hisob: <b>${curSum.toLocaleString()} so'm</b></div></div>` : ''}<div class="actions">${!broken ? `<button class="btn btn-primary" onclick="openOrder(${it.id})">Buyurtma berish</button>` : `<button class="btn btn-gray" disabled>Ta'mirda (Buyurtma yopiq)</button>`}${isAdmin && it.type === 'ijara' && !broken ? (!busy ? `<button class="btn btn-green" onclick="berdim(${it.id})">Berdim (Taymer)</button>` : `<button class="btn btn-red" onclick="qabulQildim(${it.id})">Qabul qildim</button>`) : ''}${isAdmin ? `<div class="row2">${it.type === 'ijara' ? `<button class="btn btn-warn" onclick="toggleBroken(${it.id})">${broken ? 'Tuzaldi (Bo‘sh)' : 'Buzuq'}</button>` : ''}<button class="btn btn-gray" style="width:100%" onclick="delItem(${it.id})">O'chirish</button></div>` : ''}</div></div></div>`;
   }).join('');
 }
 
-setInterval(() => { db.items.forEach(it => { if (it.type === 'ijara' && it.status === 'band' && it.start) { let el = document.getElementById('tm-' + it.id); if (el) el.innerText = fmt(Date.now() - it.start); } }); }, 1000);
+setInterval(() => {
+  db.items.forEach(it => {
+    if (it.type === 'ijara' && it.status === 'band' && it.start) {
+      let el = Date.now() - it.start;
+      let tEl = document.getElementById('tm-' + it.id), sEl = document.getElementById('sm-' + it.id);
+      if (tEl) tEl.innerText = fmt(el);
+      if (sEl) sEl.innerHTML = `Joriy hisob: <b>${calcPrice(it, el).toLocaleString()} so'm</b>`;
+    }
+  });
+}, 1000);
 
 function exportDB() { let a = document.createElement('a'); a.href = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db)); a.download = "kamfort-baza.json"; a.click(); }
 function importDB(e) { let r = new FileReader(); r.onload = ev => { try { let d = JSON.parse(ev.target.result); if (d.items) { db = d; save(); render(); alert("Tiklandi!"); } } catch { alert("Xato fayl!"); } }; r.readAsText(e.target.files[0]); }
@@ -345,4 +307,3 @@ save(); render();
 </script>
 </body>
 </html>
-
