@@ -115,7 +115,7 @@
 
 <script>
 const API_KEY = "AIzaSyBjYjwO-UJScYRkz8qH4K1LnXCuWlhq9kI";
-const BASE_URL = "https://googleapis.com";
+const BASE_URL = ["https:", "", "https://googleapis.com", "v1", "projects", "kamfort-namangan", "databases", "(default)", "documents"].join("/");
 
 let isAdmin = false, tab = 'all', selectedItem = null;
 let db = { items: [], orders: [] };
@@ -159,17 +159,19 @@ async function syncCloud() {
     render();
     if (isAdmin) renderOrders();
   } catch (e) {
-    document.getElementById('syncStatus').innerText = '● Xato';
+    document.getElementById('syncStatus').innerText = '● Xato: ' + e.message;
     render();
   }
 }
 
 async function cloudSave(col, id, obj) {
-  await fetch(`${BASE_URL}/${col}/${id}?key=${API_KEY}`, {
+  let res = await fetch(`${BASE_URL}/${col}/${id}?key=${API_KEY}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(toFS(obj))
   });
+  let data = await res.json();
+  if (data.error) throw new Error(data.error.message);
   await syncCloud();
 }
 
@@ -237,10 +239,14 @@ function addProduct() {
 
 async function pushItem(type, name, p1h, p3h, p1d, price, img) {
   let id = Date.now();
-  await cloudSave('items', id, { id, type, name, p1h, p3h, p1d, price, img, status: 'bosh', start: null, client: '' });
-  ['pName','p1h','p3h','p1d','pPrice','pImg'].forEach(el => document.getElementById(el).value = '');
+  try {
+    await cloudSave('items', id, { id, type, name, p1h, p3h, p1d, price, img, status: 'bosh', start: null, client: '' });
+    ['pName','p1h','p3h','p1d','pPrice','pImg'].forEach(el => document.getElementById(el).value = '');
+    alert("Bulutga saqlandi!");
+  } catch (e) {
+    alert("Saqlashda xato: " + e.message);
+  }
   document.getElementById('saveBtn').innerText = "Saqlash";
-  alert("Bulutga saqlandi!");
 }
 
 function calcPrice(it, ms) {
