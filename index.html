@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kamfort Namangan</title>
+<style>
+body{font-family:sans-serif;margin:0;background:#f8fafc;color:#0f172a}
+.top{background:#0f172a;padding:6px;text-align:center;font-size:12px}
+.top a{color:#f59e0b;text-decoration:none;font-weight:bold;margin:0 5px}
+header{background:#1e293b;color:#fff;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.logo{font-size:18px;font-weight:bold;color:#f59e0b}
+.nbtn{background:#f59e0b;color:#1e293b;border:none;padding:8px 11px;border-radius:6px;font-weight:bold;cursor:pointer;margin-left:4px;font-size:13px}
+.hero{background:#1e293b;color:#fff;text-align:center;padding:20px 15px}
+.hero input{width:90%;max-width:380px;padding:10px;border-radius:6px;border:none;margin-top:10px;font-size:15px}
+.tabs{display:flex;gap:6px;padding:12px 15px;overflow-x:auto}
+.tab{padding:8px 12px;border:1px solid #cbd5e1;background:#fff;border-radius:6px;font-weight:bold;cursor:pointer;white-space:nowrap}
+.tab.active{background:#1e293b;color:#fff}
+.stats{display:flex;gap:10px;padding:0 15px 14px;flex-wrap:wrap}
+.stat-box{background:#fff;border:1px solid #e2e8f0;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:bold;box-shadow:0 1px 3px rgba(0,0,0,0.05)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;padding:0 15px 15px}
+.card{background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 2px 5px rgba(0,0,0,0.1);display:flex;flex-direction:column;position:relative}
+.card img{width:100%;height:160px;object-fit:cover;background:#e2e8f0}
+.st-btn{position:absolute;top:10px;right:10px;padding:5px 12px;border-radius:20px;border:none;color:#fff;font-weight:bold;font-size:12px;box-shadow:0 2px 4px rgba(0,0,0,0.2)}
+.st-bosh{background:#16a34a}
+.st-band{background:#dc2626}
+.cbody{padding:12px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.prc{color:#16a34a;font-weight:bold;font-size:16px;margin:6px 0}
+.btn{width:100%;padding:9px;background:#f59e0b;color:#1e293b;border:none;border-radius:6px;font-weight:bold;cursor:pointer}
+.btn:disabled{background:#cbd5e1;color:#64748b;cursor:not-allowed}
+.abtn{display:flex;gap:5px;margin-top:6px}
+.bed{flex:1;padding:6px;background:#2563eb;color:#fff;border:none;border-radius:5px;font-weight:bold;cursor:pointer}
+.bdl{flex:1;padding:6px;background:#dc2626;color:#fff;border:none;border-radius:5px;font-weight:bold;cursor:pointer}
+.more-wrap{text-align:center;padding:10px 15px 25px}
+.more-btn{padding:10px 24px;background:#1e293b;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer}
+.mod{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:50;justify-content:center;align-items:center;padding:15px}
+.mbox{background:#fff;padding:18px;border-radius:8px;width:100%;max-width:380px;max-height:85vh;overflow-y:auto}
+.mbox input,.mbox select{width:100%;padding:9px;margin:5px 0 10px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box}
+footer{background:#1e293b;color:#cbd5e1;text-align:center;padding:18px 10px;font-size:13px}
+footer a{color:#f59e0b;text-decoration:none;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="top">
+  <a href="tel:+998943091338">+998943091338</a>
+  <a href="tel:+998509006565">+998509006565</a>
+  <a href="tel:+998913558915">+998913558915</a>
+</div>
+<header>
+  <div class="logo">Kamfort Namangan</div>
+  <div>
+    <button class="nbtn" style="background:#334155;color:#fff" id="abtn" onclick="tAdm()">Admin</button>
+    <button class="nbtn" onclick="oCart()">Savatcha (<span id="cc">0</span>)</button>
+  </div>
+</header>
+<div class="hero">
+  <h2 style="margin:0;font-size:19px">Qurilish mollari va uskunalar ijarasi</h2>
+  <input type="text" id="q" placeholder="Qidirish..." onkeyup="resetLim();draw()">
+</div>
+<div class="tabs">
+  <button class="tab active" onclick="flt('all',this)">Barchasi (<span id="cnt-all">0</span>)</button>
+  <button class="tab" onclick="flt('savdo',this)">Qurilish mollari (<span id="cnt-savdo">0</span>)</button>
+  <button class="tab" onclick="flt('ijara',this)">Uskunalar ijarasi (<span id="cnt-ijara">0</span>)</button>
+  <button class="tab" id="addt" style="display:none;background:#16a34a;color:#fff;border:none" onclick="oFrm()">+ Yangi qo‘shish</button>
+  <button class="tab" id="expt" style="display:none;background:#0284c7;color:#fff;border:none" onclick="expData()">Bazani yuklab olish</button>
+  <button class="tab" id="impt" style="display:none;background:#7c3aed;color:#fff;border:none" onclick="document.getElementById('impf').click()">Bazani yuklash</button>
+  <input type="file" id="impf" accept=".json" style="display:none" onchange="impData(this)">
+</div>
+<div class="stats" id="istats"></div>
+<div class="grid" id="list"></div>
+<div class="more-wrap" id="mwrap" style="display:none">
+  <button class="more-btn" onclick="lim+=20;draw()">Yana 20 ta yuklash</button>
+</div>
+
+<div class="mod" id="mc">
+  <div class="mbox">
+    <h3 style="margin-top:0">Savatcha <span style="float:right;cursor:pointer" onclick="cM('mc')">&times;</span></h3>
+    <div id="ci"></div>
+    <h4>Jami: <span id="ct">0</span> so‘m</h4>
+    <input type="text" id="un" placeholder="Ismingiz">
+    <input type="tel" id="ut" value="+998 ">
+    <input type="text" id="ua" placeholder="Manzil">
+    <button class="btn" onclick="ord()">Buyurtma berish</button>
+  </div>
+</div>
+
+<div class="mod" id="mf">
+  <div class="mbox">
+    <h3 style="margin-top:0">Mahsulot <span style="float:right;cursor:pointer" onclick="cM('mf')">&times;</span></h3>
+    <input type="hidden" id="eid">
+    <select id="nt" onchange="togSt()"><option value="savdo">Qurilish mollari</option><option value="ijara">Uskunalar ijarasi</option></select>
+    <select id="ns" style="display:none"><option value="bosh">Holati: Bo‘sh</option><option value="band">Holati: Band</option></select>
+    <input type="text" id="nn" placeholder="Nomi">
+    <input type="number" id="np" placeholder="Narxi (raqamda)">
+    <label style="font-size:12px;font-weight:bold">Galereyadan rasm tanlash:</label>
+    <input type="file" id="nf" accept="image/*" onchange="rImg(this)">
+    <input type="hidden" id="ni">
+    <button class="btn" onclick="sP()">Saqlash</button>
+  </div>
+</div>
+
+<footer>
+  <p style="margin:0 0 6px;color:#fff;font-weight:bold">Kamfort Namangan - Qurilish Market</p>
+  <a href="tel:+998943091338">+998943091338</a> | <a href="tel:+998509006565">+998509006565</a> | <a href="tel:+998913558915">+998913558915</a>
+</footer>
+
+<script>
+const def=[
+  {id:1,t:'savdo',n:'Sement M-400 (50 kg)',p:42000,i:'https://placehold.co'},
+  {id:2,t:'savdo',n:'Pishgan g‘isht (1 dona)',p:1300,i:'https://placehold.co'},
+  {id:3,t:'ijara',n:'Perforator Bosch (kunlik)',p:60000,s:'bosh',i:'https://placehold.co'},
+  {id:4,t:'ijara',n:'Beton aralashtirgich (kunlik)',p:120000,s:'band',i:'https://placehold.co'}
+];
+let items=[],cart=[],f='all',adm=false,lim=20,db;
+
+const req=indexedDB.open('KamfortDB',1);
+req.onupgradeneeded=e=>{
+  db=e.target.result;
+  if(!db.objectStoreNames.contains('tovarlar'))db.createObjectStore('tovarlar',{keyPath:'id'});
+};
+req.onsuccess=e=>{
+  db=e.target.result;
+  loadAll();
+};
+
+function loadAll(){
+  const tx=db.transaction('tovarlar','readonly');
+  const getAll=tx.objectStore('tovarlar').getAll();
+  getAll.onsuccess=()=>{
+    if(getAll.result.length===0){
+      const old=JSON.parse(localStorage.getItem('kn_p'))||def;
+      const wtx=db.transaction('tovarlar','readwrite');
+      old.forEach(item=>wtx.objectStore('tovarlar').put(item));
+      wtx.oncomplete=()=>{items=old.reverse();draw();};
+    } else {
+      items=getAll.result.sort((a,b)=>b.id-a.id);
+      draw();
+    }
+  };
+}
+
+function saveItemDB(item){
+  const tx=db.transaction('tovarlar','readwrite');
+  tx.objectStore('tovarlar').put(item);
+}
+
+function delItemDB(id){
+  const tx=db.transaction('tovarlar','readwrite');
+  tx.objectStore('tovarlar').delete(id);
+}
+
+function resetLim(){lim=20;}
+
+function draw(){
+  const ijaraList=items.filter(x=>x.t==='ijara');
+  const savdoList=items.filter(x=>x.t==='savdo');
+  const bandSoni=ijaraList.filter(x=>x.s==='band').length;
+  const boshSoni=ijaraList.length-bandSoni;
+
+  document.getElementById('cnt-all').innerText=items.length;
+  document.getElementById('cnt-savdo').innerText=savdoList.length;
+  document.getElementById('cnt-ijara').innerText=ijaraList.length;
+
+  document.getElementById('istats').innerHTML=
+    '<div class="stat-box">Jami tovarlar: '+items.length+' ta</div>'+
+    '<div class="stat-box">Jami uskunalar: '+ijaraList.length+' ta</div>'+
+    '<div class="stat-box" style="color:#dc2626">Ijarada (Band): '+bandSoni+' ta</div>'+
+    '<div class="stat-box" style="color:#16a34a">Bo‘sh: '+boshSoni+' ta</div>';
+
+  const s=document.getElementById('q').value.toLowerCase(),b=document.getElementById('list');
+  b.innerHTML='';
+  const filtered=items.filter(x=>(f==='all'||x.t===f)&&x.n.toLowerCase().includes(s));
+
+  filtered.slice(0,lim).forEach(x=>{
+    const isBand=x.t==='ijara'&&x.s==='band';
+    const card=document.createElement('div');
+    card.className='card';
+
+    if(x.t==='ijara'){
+      const stBtn=document.createElement('button');
+      stBtn.className='st-btn '+(isBand?'st-band':'st-bosh');
+      stBtn.innerText=isBand?'Band':'Bo‘sh';
+      if(adm){
+        stBtn.style.cursor='pointer';
+        stBtn.onclick=()=>tSt(x.id);
+      }
+      card.appendChild(stBtn);
+    }
+
+    const img=document.createElement('img');
+    img.src=x.i;
+    card.appendChild(img);
+
+    const cbody=document.createElement('div');
+    cbody.className='cbody';
+
+    const title=document.createElement('b');
+    title.innerText=x.n;
+    cbody.appendChild(title);
+
+    const prc=document.createElement('div');
+    prc.className='prc';
+prc.innerText=Number(x.p).toLocaleString()+' so‘m';
+cbody.appendChild(prc);
+
+const buyBtn=document.createElement('button');
+buyBtn.className='btn';
+if(x.t==='ijara'){
+if(isBand){buyBtn.disabled=true;buyBtn.innerText='Hozir band';}
+else{buyBtn.innerText='Ijaraga olish';buyBtn.onclick=()=>aC(x.id);}
+} else {
+buyBtn.innerText='Savatchaga';
+buyBtn.onclick=()=>aC(x.id);
+}
+cbody.appendChild(buyBtn);
+
+if(adm){
+const abtn=document.createElement('div');
+abtn.className='abtn';
+const bed=document.createElement('button');
+bed.className='bed';bed.innerText='Tahrirlash';bed.onclick=()=>oFrm(x.id);
+const bdl=document.createElement('button');
+bdl.className='bdl';bdl.innerText='O‘chirish';bdl.onclick=()=>dP(x.id);
+abtn.appendChild(bed);abtn.appendChild(bdl);
+cbody.appendChild(abtn);
+}
+
+card.appendChild(cbody);
+b.appendChild(card);
+});
+
+document.getElementById('mwrap').style.display=filtered.length>lim?'block':'none';
+}
+
+function tSt(id){
+if(!adm)return;
+const idx=items.findIndex(x=>x.id===id);
+if(idx>-1){
+items[idx].s=items[idx].s==='band'?'bosh':'band';
+saveItemDB(items[idx]);
+draw();
+}
+}
+
+function togSt(){document.getElementById('ns').style.display=document.getElementById('nt').value==='ijara'?'block':'none';}
+
+function flt(v,b){f=v;resetLim();document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');draw();}
+
+function tAdm(){
+if(adm){
+adm=false;
+document.getElementById('abtn').innerText='Admin';
+document.getElementById('addt').style.display='none';
+document.getElementById('expt').style.display='none';
+document.getElementById('impt').style.display='none';
+draw();return;
+}
+if(prompt('Parol (1234):')==='1234'){
+adm=true;
+document.getElementById('abtn').innerText='Chiqish';
+document.getElementById('addt').style.display='inline-block';
+document.getElementById('expt').style.display='inline-block';
+document.getElementById('impt').style.display='inline-block';
+draw();
+} else alert('Xato parol!');
+}
+
+function rImg(inp){
+if(inp.files&&inp.files[0]){
+const r=new FileReader();
+r.onload=e=>{
+const img=new Image();
+img.onload=()=>{
+const c=document.createElement('canvas'),m=300;let w=img.width,h=img.height;
+if(w>m){h=Math.round(h*m/w);w=m;}c.width=w;c.height=h;
+c.getContext('2d').drawImage(img,0,0,w,h);
+document.getElementById('ni').value=c.toDataURL('image/jpeg',0.6);
+};img.src=e.target.result;
+};r.readAsDataURL(inp.files[0]);
+}
+}
+
+function oFrm(id=null){
+document.getElementById('nf').value='';
+if(id){
+const p=items.find(x=>x.id===id);
+document.getElementById('eid').value=p.id;
+document.getElementById('nt').value=p.t;
+document.getElementById('ns').value=p.s||'bosh';
+document.getElementById('nn').value=p.n;
+document.getElementById('np').value=p.p;
+document.getElementById('ni').value=p.i;
+} else {
+document.getElementById('eid').value='';
+document.getElementById('nt').value='savdo';
+document.getElementById('ns').value='bosh';
+document.getElementById('nn').value='';
+document.getElementById('np').value='';
+document.getElementById('ni').value='';
+}
+togSt();
+document.getElementById('mf').style.display='flex';
+}
+
+function sP(){
+const id=document.getElementById('eid').value,t=document.getElementById('nt').value,s=document.getElementById('ns').value,n=document.getElementById('nn').value,p=+document.getElementById('np').value;
+const i=document.getElementById('ni').value||'https://placehold.co';
+if(!n||!p)return alert('Nomi va narxini yozing!');
+if(id){
+const idx=items.findIndex(x=>x.id==id);
+const updated={id:+id,t,s,n,p,i};
+items[idx]=updated;
+saveItemDB(updated);
+} else {
+const newItem={id:Date.now(),t,s,n,p,i};
+items.unshift(newItem);
+saveItemDB(newItem);
+}
+draw();cM('mf');
+}
+
+function dP(id){
+if(confirm('O‘chirilsinmi?')){
+items=items.filter(x=>x.id!==id);
+delItemDB(id);
+draw();
+}
+}
+
+function expData(){
+const blob=new Blob([JSON.stringify(items)],{type:'application/json'});
+const a=document.createElement('a');
+a.href=URL.createObjectURL(blob);
+a.download='kamfort-baza.json';
+a.click();
+}
+
+function impData(inp){
+if(!inp.files||!inp.files[0])return;
+const r=new FileReader();
+r.onload=e=>{
+try{
+const arr=JSON.parse(e.target.result);
+const tx=db.transaction('tovarlar','readwrite');
+arr.forEach(item=>tx.objectStore('tovarlar').put(item));
+tx.oncomplete=()=>{loadAll();alert('Baza muvaffaqiyatli yuklandi!');};
+}catch(err){alert('Fayl xato!');}
+};
+r.readAsText(inp.files[0]);
+}
+
+function aC(id){const p=items.find(x=>x.id===id),e=cart.find(x=>x.id===id);e?e.q++:cart.push({...p,q:1});uC();}
+
+function uC(){
+document.getElementById('cc').innerText=cart.reduce((a,b)=>a+b.q,0);
+const ci=document.getElementById('ci');ci.innerHTML='';
+let tot=0;
+cart.forEach((x,i)=>{
+tot+=x.p*x.q;
+const row=document.createElement('div');
+row.style='display:flex;justify-content:space-between;margin:6px 0';
+const sp=document.createElement('span');sp.innerText=x.n+' ('+x.q+')';
+const xb=document.createElement('button');xb.innerText='X';xb.onclick=()=>{cart.splice(i,1);uC();};
+row.appendChild(sp);row.appendChild(xb);ci.appendChild(row);
+});
+document.getElementById('ct').innerText=tot.toLocaleString();
+}
+
+function oCart(){cart.length?document.getElementById('mc').style.display='flex':alert('Savatcha bo‘sh');}
+
+function cM(id){document.getElementById(id).style.display='none';}
+
+function ord(){
+const n=document.getElementById('un').value,t=document.getElementById('ut').value;
+if(!n||t.length<9)return alert('Ism va telefonni kiriting');
+alert('Buyurtma qabul qilindi!');cart.length=0;uC();cM('mc');
+}
+</script>
+</body>
+</html>
