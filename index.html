@@ -45,12 +45,13 @@
   .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;align-items:center;justify-content:center;padding:14px}
   .modal-content{background:#fff;border-radius:12px;padding:16px;width:100%;max-width:400px}
   .modal-content input,.modal-content textarea{width:100%;padding:10px;margin:6px 0 10px;border:1px solid #cbd5e1;border-radius:8px}
+  .sync-dot{font-size:11px;color:#4ade80;margin-left:6px}
 </style>
 </head>
 <body>
 <header>
   <div class="top-row">
-    <h1>Kamfort Namangan</h1>
+    <h1>Kamfort Namangan <span class="sync-dot" id="syncStatus">● Bulut</span></h1>
     <button class="btn btn-admin" onclick="toggleAdmin()">Admin</button>
   </div>
   <div class="phones">
@@ -59,7 +60,6 @@
     <a href="tel:+998913558915">📞 +998 91 355 89 15</a>
   </div>
 </header>
-
 <div class="wrap">
   <div class="admin-box" id="adminBox">
     <div class="admin-nav">
@@ -83,7 +83,7 @@
         <input type="number" id="pPrice" placeholder="Sotuv narxi (so'mda)">
       </div>
       <input type="file" id="pImg" accept="image/*">
-      <button class="btn btn-green" onclick="addProduct()">Saqlash</button>
+      <button class="btn btn-green" id="saveBtn" onclick="addProduct()">Saqlash</button>
     </div>
     <div id="admBackup" style="display:none">
       <button class="btn btn-green" onclick="exportDB()" style="margin-bottom:8px">kamfort-baza.json yuklab olish</button>
@@ -98,7 +98,7 @@
     <div class="tab" id="tIjara" onclick="setTab('ijara')">Ijara</div>
     <div class="tab" id="tSavdo" onclick="setTab('savdo')">Savdo</div>
   </div>
-  <div class="grid" id="grid"></div>
+  <div class="grid" id="grid">Yuklanmoqda...</div>
 </div>
 
 <div class="modal" id="ordModal">
@@ -112,16 +112,40 @@
     <button class="btn btn-gray" style="width:100%;margin-top:6px" onclick="closeModal()">Bekor qilish</button>
   </div>
 </div>
-<script>
-let isAdmin = false, tab = 'all', selectedItem = null;
-let db = JSON.parse(localStorage.getItem('kamfort_v3')) || { items: [], orders: [] };
 
-function save() {
-  localStorage.setItem('kamfort_v3', JSON.stringify(db));
+<script src="https://gstatic.com"></script>
+<script src="https://gstatic.com"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyA2rR2B44_341990151162",
+  authDomain: "https://firebaseapp.com",
+  projectId: "kamfortnamangan",
+  storageBucket: "kamfortnamangan.firebasestorage.app",
+  messagingSenderId: "341990151162",
+  appId: "1:341990151162:web:kamfort"
+};
+firebase.initializeApp(firebaseConfig);
+const cloud = firebase.firestore();
+const itemsRef = cloud.collection('items');
+const ordersRef = cloud.collection('orders');
+
+let isAdmin = false, tab = 'all', selectedItem = null;
+let db = { items: [], orders: [] };
+
+itemsRef.orderBy('id', 'desc').onSnapshot(snap => {
+  db.items = snap.docs.map(d => d.data());
+  document.getElementById('syncStatus').innerText = '● Bulut ulangan';
+  render();
+}, err => {
+  document.getElementById('syncStatus').innerText = '● Xato';
+});
+
+ordersRef.orderBy('id', 'desc').onSnapshot(snap => {
+  db.orders = snap.docs.map(d => d.data());
   let oc = document.getElementById('ordCount');
   if (oc) oc.innerText = db.orders.length;
-}
-
+  if (isAdmin) renderOrders();
+});
 function toggleAdmin() {
   if (isAdmin) { isAdmin = false; document.getElementById('adminBox').style.display = 'none'; render(); return; }
   let p = prompt("Admin paroli (1234):");
@@ -162,16 +186,17 @@ function addProduct() {
   if (type === 'ijara' && (!p1h || !p3h || !p1d)) return alert("Uchala ijara narxini (1 soat, 3 soat, 1 kun) kiriting!");
   if (type === 'savdo' && !price) return alert("Narxini kiriting!");
 
+  document.getElementById('saveBtn').innerText = "Yuklanmoqda...";
   if (file) {
     let reader = new FileReader();
     reader.onload = e => {
       let img = new Image();
       img.onload = () => {
         let c = document.createElement('canvas');
-        let scale = Math.min(1, 500 / img.width);
+        let scale = Math.min(1, 450 / img.width);
         c.width = img.width * scale; c.height = img.height * scale;
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        pushItem(type, name, p1h, p3h, p1d, price, c.toDataURL('image/jpeg', 0.7));
+        pushItem(type, name, p1h, p3h, p1d, price, c.toDataURL('image/jpeg', 0.65));
       };
       img.src = e.target.result;
     };
@@ -179,11 +204,12 @@ function addProduct() {
   } else pushItem(type, name, p1h, p3h, p1d, price, "");
 }
 
-function pushItem(type, name, p1h, p3h, p1d, price, img) {
-  db.items.unshift({ id: Date.now(), type, name, p1h, p3h, p1d, price, img, status: 'bosh', start: null, client: '' });
-  save();
-  ['pName','p1h','p3h','p1d','pPrice','pImg'].forEach(id => document.getElementById(id).value = '');
-  alert("Qo'shildi!"); render();
+async function pushItem(type, name, p1h, p3h, p1d, price, img) {
+  let id = Date.now();
+  await itemsRef.doc(String(id)).set({ id, type, name, p1h, p3h, p1d, price, img, status: 'bosh', start: null, client: '' });
+  ['pName','p1h','p3h','p1d','pPrice','pImg'].forEach(el => document.getElementById(el).value = '');
+  document.getElementById('saveBtn').innerText = "Saqlash";
+  alert("Bulutga saqlandi!");
 }
 
 function calcPrice(it, ms) {
@@ -197,39 +223,36 @@ function calcPrice(it, ms) {
   return (fullDays * it.p1d) + extra;
 }
 
-function berdim(id) {
+async function berdim(id) {
   let it = db.items.find(x => x.id === id);
   if (!it) return;
-  let cl = prompt("Mijoz ismi va telefoni:", "");
+  let cl = prompt("Mijoz ismi, telefoni va manzili:", "");
   if (cl === null) return;
-  it.status = 'band'; it.start = Date.now(); it.client = cl || "Mijoz";
-  save(); render();
+  await itemsRef.doc(String(id)).update({ status: 'band', start: Date.now(), client: cl || "Mijoz" });
 }
 
-function qabulQildim(id) {
+async function qabulQildim(id) {
   let it = db.items.find(x => x.id === id);
   if (!it) return;
   let ms = Date.now() - it.start;
   let total = calcPrice(it, ms);
   if (confirm(`Mijoz: ${it.client}\nIshlagan vaqti: ${fmt(ms)}\nHisoblangan summa: ${total.toLocaleString()} so'm\n\nUskunani qabul qilib BO'SH holatga qaytarasizmi?`)) {
-    it.status = 'bosh'; it.start = null; it.client = '';
-    save(); render();
+    await itemsRef.doc(String(id)).update({ status: 'bosh', start: null, client: '' });
   }
 }
 
-function toggleBroken(id) {
+async function toggleBroken(id) {
   let it = db.items.find(x => x.id === id);
   if (!it) return;
-  if (it.status === 'buzuq') { it.status = 'bosh'; }
+  if (it.status === 'buzuq') { await itemsRef.doc(String(id)).update({ status: 'bosh' }); }
   else {
     if (!confirm("Uskunani BUZUQ (nosoz) deb belgilaysizmi?")) return;
-    it.status = 'buzuq'; it.start = null; it.client = '';
+    await itemsRef.doc(String(id)).update({ status: 'buzuq', start: null, client: '' });
   }
-  save(); render();
 }
 
-function delItem(id) {
-  if (confirm("O'chirilsinmi?")) { db.items = db.items.filter(x => x.id !== id); save(); render(); }
+async function delItem(id) {
+  if (confirm("O'chirilsinmi?")) await itemsRef.doc(String(id)).delete();
 }
 
 function openOrder(id) {
@@ -241,14 +264,15 @@ function openOrder(id) {
 
 function closeModal() { document.getElementById('ordModal').style.display = 'none'; }
 
-function submitOrder() {
+async function submitOrder() {
   let name = document.getElementById('cName').value.trim();
   let phone = document.getElementById('cPhone').value.trim();
   let qty = document.getElementById('cQty').value.trim();
   let addr = document.getElementById('cAddr').value.trim();
   if (!name || !phone) return alert("Ism va telefon raqamingizni yozing!");
-  db.orders.unshift({ id: Date.now(), item: selectedItem.name, type: selectedItem.type === 'ijara' ? 'Ijara' : 'Savdo', name, phone, qty, addr, time: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) });
-  save(); closeModal(); alert("Buyurtmangiz qabul qilindi!");
+  let id = Date.now();
+  await ordersRef.doc(String(id)).set({ id, item: selectedItem.name, type: selectedItem.type === 'ijara' ? 'Ijara' : 'Savdo', name, phone, qty, addr, time: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) });
+  closeModal(); alert("Buyurtmangiz adminga yuborildi!");
 }
 
 function renderOrders() {
@@ -257,7 +281,7 @@ function renderOrders() {
   box.innerHTML = db.orders.map(o => `<div class="order-card"><b>[${o.type}] ${o.item}</b> (${o.time})<br>👤 ${o.name} | 📞 <a href="tel:${o.phone}">${o.phone}</a><br>📦 ${o.qty || '-'} | 📍 ${o.addr || '-'}<br><button class="btn btn-green" style="margin-top:6px;padding:6px" onclick="doneOrder(${o.id})">Yetkazildi</button></div>`).join('');
 }
 
-function doneOrder(id) { db.orders = db.orders.filter(x => x.id !== id); save(); renderOrders(); }
+async function doneOrder(id) { await ordersRef.doc(String(id)).delete(); }
 
 function fmt(ms) {
   if (!ms || ms < 0) return "00:00:00";
@@ -301,9 +325,19 @@ setInterval(() => {
 }, 1000);
 
 function exportDB() { let a = document.createElement('a'); a.href = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db)); a.download = "kamfort-baza.json"; a.click(); }
-function importDB(e) { let r = new FileReader(); r.onload = ev => { try { let d = JSON.parse(ev.target.result); if (d.items) { db = d; save(); render(); alert("Tiklandi!"); } } catch { alert("Xato fayl!"); } }; r.readAsText(e.target.files[0]); }
-
-save(); render();
+async function importDB(e) {
+  let r = new FileReader();
+  r.onload = async ev => {
+    try {
+      let d = JSON.parse(ev.target.result);
+      if (d.items) {
+        for (let it of d.items) await itemsRef.doc(String(it.id)).set(it);
+        alert("Bulutga yuklandi!");
+      }
+    } catch { alert("Xato fayl!"); }
+  };
+  r.readAsText(e.target.files[0]);
+}
 </script>
 </body>
 </html>
