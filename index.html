@@ -8,12 +8,13 @@
   *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
   body{margin:0;background:#f1f5f9;color:#1e293b;padding-bottom:40px}
   header{background:#0f172a;color:#fff;padding:14px 16px;position:sticky;top:0;z-index:10}
-  .top-row{display:flex;justify-content:space-between;align-items:center}
-  h1{margin:0;font-size:19px;color:#facc15}
+  .top-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  h1{margin:0;font-size:18px;color:#facc15}
   .phones{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   .phones a{background:#1e293b;color:#38bdf8;text-decoration:none;font-size:12px;padding:4px 8px;border-radius:6px;border:1px solid #334155}
   .btn{border:none;border-radius:8px;padding:9px 12px;font-weight:600;cursor:pointer;font-size:13px}
   .btn-admin{background:#f59e0b;color:#000}
+  .btn-cart{background:#2563eb;color:#fff;position:relative}
   .btn-primary{background:#2563eb;color:#fff;width:100%}
   .btn-green{background:#16a34a;color:#fff;width:100%}
   .btn-red{background:#dc2626;color:#fff;width:100%}
@@ -39,20 +40,28 @@
   .actions{display:flex;flex-direction:column;gap:6px;margin-top:8px}
   .row2{display:flex;gap:6px}
   .admin-box{display:none;background:#fff;border:2px solid #f59e0b;border-radius:12px;padding:14px;margin-bottom:16px}
-  .admin-box input,.admin-box select{width:100%;padding:10px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:8px}
+  .admin-box input,.admin-box select,.admin-box textarea{width:100%;padding:10px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:8px}
   .admin-nav{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
   .order-card{background:#fefce8;border:1px solid #fde047;padding:10px;border-radius:8px;margin-bottom:8px;font-size:14px}
   .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;align-items:center;justify-content:center;padding:14px}
-  .modal-content{background:#fff;border-radius:12px;padding:16px;width:100%;max-width:400px}
-  .modal-content input,.modal-content textarea{width:100%;padding:10px;margin:6px 0 10px;border:1px solid #cbd5e1;border-radius:8px}
+  .modal-content{background:#fff;border-radius:12px;padding:16px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto}
+  .modal-content input,.modal-content textarea,.modal-content select{width:100%;padding:10px;margin:6px 0 10px;border:1px solid #cbd5e1;border-radius:8px}
   .sync-dot{font-size:11px;color:#4ade80;margin-left:6px}
+  .cart-item{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding:8px 0;font-size:14px}
+  .qty-box{display:flex;align-items:center;gap:6px}
+  .qty-btn{background:#e2e8f0;border:none;border-radius:6px;width:26px;height:26px;font-weight:700;cursor:pointer}
+  .about-box{background:#fff;border-radius:12px;padding:16px;margin-top:24px;box-shadow:0 2px 6px rgba(0,0,0,.07);border-left:4px solid #f59e0b}
+  .map-btn{display:inline-block;margin-top:10px;background:#16a34a;color:#fff;text-decoration:none;padding:9px 14px;border-radius:8px;font-weight:600;font-size:13px}
 </style>
 </head>
 <body>
 <header>
   <div class="top-row">
     <h1>Kamfort Namangan <span class="sync-dot" id="syncStatus">● Bulut...</span></h1>
-    <button class="btn btn-admin" onclick="toggleAdmin()">Admin</button>
+    <div style="display:flex;gap:6px">
+      <button class="btn btn-cart" onclick="openCart()">🛒 Savat (<span id="cartCount">0</span>)</button>
+      <button class="btn btn-admin" onclick="toggleAdmin()">Admin</button>
+    </div>
   </div>
   <div class="phones">
     <a href="tel:+998943091338">📞 +998 94 309 13 38</a>
@@ -60,11 +69,13 @@
     <a href="tel:+998913558915">📞 +998 91 355 89 15</a>
   </div>
 </header>
+
 <div class="wrap">
   <div class="admin-box" id="adminBox">
     <div class="admin-nav">
       <button class="btn btn-primary" style="width:auto" onclick="showAdminTab('orders')">Buyurtmalar (<span id="ordCount">0</span>)</button>
-      <button class="btn btn-gray" onclick="showAdminTab('add')">+ Qo'shish</button>
+      <button class="btn btn-gray" onclick="showAdminTab('add')">+ Mahsulot</button>
+      <button class="btn btn-gray" onclick="showAdminTab('info')">Sayt ma'lumoti</button>
       <button class="btn btn-gray" onclick="showAdminTab('backup')">Fayl</button>
     </div>
     <div id="admOrders"></div>
@@ -85,12 +96,20 @@
       <input type="file" id="pImg" accept="image/*">
       <button class="btn btn-green" id="saveBtn" onclick="addProduct()">Saqlash</button>
     </div>
+    <div id="admInfo" style="display:none">
+      <label style="font-size:13px;font-weight:700">Do'kon haqida ma'lumot va manzil:</label>
+      <textarea id="infText" rows="3" placeholder="Masalan: Kamfort Namangan — qurilish mollari va ijara uskunalari. Manzil: Namangan shahar, Nurobod dahasi."></textarea>
+      <label style="font-size:13px;font-weight:700">Xarita havolasi (Google Maps / Yandex Maps link):</label>
+      <input type="text" id="infMap" placeholder="https://google.com...">
+      <button class="btn btn-green" onclick="saveSiteInfo()">Ma'lumotlarni saqlash</button>
+    </div>
     <div id="admBackup" style="display:none">
       <button class="btn btn-green" onclick="exportDB()" style="margin-bottom:8px">kamfort-baza.json yuklab olish</button>
       <input type="file" id="impFile" accept=".json" onchange="importDB(event)" style="display:none">
       <button class="btn btn-admin" style="width:100%" onclick="document.getElementById('impFile').click()">Fayldan tiklash</button>
     </div>
   </div>
+
   <input type="text" class="search" id="searchInp" placeholder="🔍 Qidirish..." oninput="render()">
   <div class="tabs">
     <div class="tab active" id="tAll" onclick="setTab('all')">Barchasi</div>
@@ -98,27 +117,52 @@
     <div class="tab" id="tSavdo" onclick="setTab('savdo')">Savdo</div>
   </div>
   <div class="grid" id="grid">Yuklanmoqda...</div>
-</div>
 
-<div class="modal" id="ordModal">
-  <div class="modal-content">
-    <h3 style="margin-top:0" id="ordTitle">Buyurtma berish</h3>
-    <input type="text" id="cName" placeholder="Ismingiz">
-    <input type="tel" id="cPhone" placeholder="Telefon raqamingiz">
-    <input type="text" id="cQty" placeholder="Soni yoki necha soat/kunga?">
-    <textarea id="cAddr" rows="2" placeholder="Manzil"></textarea>
-    <button class="btn btn-primary" onclick="submitOrder()">Yuborish</button>
-    <button class="btn btn-gray" style="width:100%;margin-top:6px" onclick="closeModal()">Bekor qilish</button>
+  <div class="about-box">
+    <h3 style="margin:0 0 8px;color:#0f172a">📍 Biz haqimizda va Manzilimiz</h3>
+    <p id="siteAboutText" style="margin:0;line-height:1.5;color:#334155">Kamfort Namangan — qurilish mollari savdosi va zamonaviy uskunalar ijarasi. Manzilimiz: Namangan shahar, Nurobod dahasi.</p>
+    <a id="siteMapLink" class="map-btn" href="https://google.com" target="_blank">🗺 Xaritada ko'rish (Namangan, Nurobod)</a>
   </div>
 </div>
 
+<div class="modal" id="tariffModal">
+  <div class="modal-content">
+    <h3 style="margin-top:0" id="tModTitle">Tarifni tanlang</h3>
+    <select id="tModSelect"></select>
+    <button class="btn btn-primary" onclick="confirmAddRentToCart()">Savatchaga qo'shish</button>
+    <button class="btn btn-gray" style="width:100%;margin-top:6px" onclick="document.getElementById('tariffModal').style.display='none'">Bekor qilish</button>
+  </div>
+</div>
+
+<div class="modal" id="cartModal">
+  <div class="modal-content">
+    <h3 style="margin-top:0">🛒 Savatchangiz</h3>
+    <div id="cartItemsBox"></div>
+    <div id="cartTotalBox" style="font-weight:800;font-size:16px;margin:12px 0;text-align:right;color:#0f172a"></div>
+    <div id="cartForm">
+      <input type="text" id="cName" placeholder="Ismingiz">
+      <input type="tel" id="cPhone" placeholder="Telefon raqamingiz">
+      <textarea id="cAddr" rows="2" placeholder="Yetkazib berish manzili (ixtiyoriy)"></textarea>
+      <button class="btn btn-green" onclick="submitCartOrder()">Buyurtmani yuborish</button>
+    </div>
+    <button class="btn btn-gray" style="width:100%;margin-top:6px" onclick="document.getElementById('cartModal').style.display='none'">Yopish</button>
+  </div>
+</div>
 <script>
 const API_KEY = "AIzaSyBjYjwO-UJScYRkz8qH4K1LnXCuWlhq9kI";
 const HOST = "firestore" + ".googleapis.com";
 const BASE_URL = window.location.protocol + "//" + HOST + "/v1/projects/kamfort-namangan/databases/(default)/documents";
 
-let isAdmin = false, tab = 'all', selectedItem = null;
-let db = { items: [], orders: [] };
+let isAdmin = false, tab = 'all', rentSelectId = null;
+let db = {
+  items: [],
+  orders: [],
+  info: {
+    text: "Kamfort Namangan — qurilish mollari savdosi va zamonaviy uskunalar ijarasi. Manzilimiz: Namangan shahar, Nurobod dahasi.",
+    mapUrl: "https://google.com"
+  }
+};
+let cart = JSON.parse(localStorage.getItem('kamfort_cart') || '[]');
 
 function toFS(obj) {
   let fields = {};
@@ -144,22 +188,33 @@ function fromFS(doc) {
 
 async function syncCloud() {
   try {
-    let [r1, r2] = await Promise.all([
+    let [r1, r2, r3] = await Promise.all([
       fetch(BASE_URL + "/items?pageSize=300&key=" + API_KEY),
-      fetch(BASE_URL + "/orders?pageSize=100&key=" + API_KEY)
+      fetch(BASE_URL + "/orders?pageSize=100&key=" + API_KEY),
+      fetch(BASE_URL + "/settings/siteInfo?key=" + API_KEY)
     ]);
     let d1 = await r1.json();
     let d2 = await r2.json();
+    let d3 = await r3.json();
     if (d1.error) throw new Error(d1.error.message);
+
     db.items = (d1.documents || []).map(fromFS).sort((a, b) => b.id - a.id);
     db.orders = (d2.documents || []).map(fromFS).sort((a, b) => b.id - a.id);
+    if (d3 && d3.fields) {
+      let inf = fromFS(d3);
+      if (inf.text) db.info.text = inf.text;
+      if (inf.mapUrl) db.info.mapUrl = inf.mapUrl;
+    }
+
     document.getElementById('syncStatus').innerText = '● Bulut ulangan';
     let oc = document.getElementById('ordCount');
     if (oc) oc.innerText = db.orders.length;
+    renderSiteInfo();
     render();
     if (isAdmin) renderOrders();
   } catch (e) {
     document.getElementById('syncStatus').innerText = '● Xato: ' + e.message;
+    renderSiteInfo();
     render();
   }
 }
@@ -180,6 +235,29 @@ async function cloudDel(col, id) {
   await syncCloud();
 }
 
+function renderSiteInfo() {
+  document.getElementById('siteAboutText').innerText = db.info.text;
+  let link = document.getElementById('siteMapLink');
+  if (db.info.mapUrl) {
+    link.href = db.info.mapUrl;
+    link.style.display = 'inline-block';
+  } else {
+    link.style.display = 'none';
+  }
+}
+
+async function saveSiteInfo() {
+  let text = document.getElementById('infText').value.trim();
+  let mapUrl = document.getElementById('infMap').value.trim();
+  if (!text) return alert("Ma'lumot matnini kiriting!");
+  try {
+    await cloudSave('settings', 'siteInfo', { text, mapUrl });
+    alert("Sayt ma'lumotlari va lokatsiya yangilandi!");
+  } catch (e) {
+    alert("Xato: " + e.message);
+  }
+}
+
 async function toggleAdmin() {
   if (isAdmin) { isAdmin = false; document.getElementById('adminBox').style.display = 'none'; render(); return; }
   let p = prompt("Admin parolini kiriting:");
@@ -189,6 +267,8 @@ async function toggleAdmin() {
   if (hash === "4b21236b7bad5f7b364bfbc98050fedb2f467467a46f0bd08a7459f1e71da824") {
     isAdmin = true;
     document.getElementById('adminBox').style.display = 'block';
+    document.getElementById('infText').value = db.info.text;
+    document.getElementById('infMap').value = db.info.mapUrl;
     renderOrders();
     render();
   } else {
@@ -199,6 +279,7 @@ async function toggleAdmin() {
 function showAdminTab(name) {
   document.getElementById('admOrders').style.display = name === 'orders' ? 'block' : 'none';
   document.getElementById('admAdd').style.display = name === 'add' ? 'block' : 'none';
+  document.getElementById('admInfo').style.display = name === 'info' ? 'block' : 'none';
   document.getElementById('admBackup').style.display = name === 'backup' ? 'block' : 'none';
   if (name === 'orders') renderOrders();
 }
@@ -215,6 +296,7 @@ function setTab(t) {
   document.getElementById(t === 'all' ? 'tAll' : t === 'ijara' ? 'tIjara' : 'tSavdo').classList.add('active');
   render();
 }
+
 function addProduct() {
   let type = document.getElementById('pType').value;
   let name = document.getElementById('pName').value.trim();
@@ -257,7 +339,6 @@ async function pushItem(type, name, p1h, p3h, p1d, price, img) {
   }
   document.getElementById('saveBtn').innerText = "Saqlash";
 }
-
 function calcPrice(it, ms) {
   let hrs = ms / 3600000;
   if (hrs <= 1) return it.p1h;
@@ -301,31 +382,111 @@ async function delItem(id) {
   if (confirm("O'chirilsinmi?")) await cloudDel('items', id);
 }
 
-function openOrder(id) {
-  selectedItem = db.items.find(x => x.id === id);
-  if (!selectedItem) return;
-  document.getElementById('ordTitle').innerText = "Buyurtma: " + selectedItem.name;
-  document.getElementById('ordModal').style.display = 'flex';
+function saveCartLocal() {
+  localStorage.setItem('kamfort_cart', JSON.stringify(cart));
+  updateCartBadge();
 }
 
-function closeModal() { document.getElementById('ordModal').style.display = 'none'; }
+function updateCartBadge() {
+  let totalQty = cart.reduce((s, x) => s + x.qty, 0);
+  document.getElementById('cartCount').innerText = totalQty;
+}
 
-async function submitOrder() {
+function addToCart(id) {
+  let it = db.items.find(x => x.id === id);
+  if (!it) return;
+  if (it.type === 'savdo') {
+    pushCartItem(it.id, it.name, 'Savdo', it.price);
+  } else {
+    rentSelectId = id;
+    document.getElementById('tModTitle').innerText = it.name + " (ijara tarifi)";
+    document.getElementById('tModSelect').innerHTML = `<option value="1 soatgacha|${it.p1h}">1 soatgacha — ${it.p1h.toLocaleString()} so'm</option><option value="3 soatgacha|${it.p3h}">3 soatgacha — ${it.p3h.toLocaleString()} so'm</option><option value="1 kunlik|${it.p1d}">1 kunlik — ${it.p1d.toLocaleString()} so'm</option>`;
+    document.getElementById('tariffModal').style.display = 'flex';
+  }
+}
+
+function confirmAddRentToCart() {
+  let it = db.items.find(x => x.id === rentSelectId);
+  if (!it) return;
+  let val = document.getElementById('tModSelect').value.split('|');
+  pushCartItem(it.id, it.name, 'Ijara: ' + val[0], Number(val[1]));
+  document.getElementById('tariffModal').style.display = 'none';
+}
+
+function pushCartItem(id, name, label, price) {
+  let key = id + "_" + label;
+  let ex = cart.find(x => x.key === key);
+  if (ex) ex.qty++;
+  else cart.push({ key, id, name, label, price, qty: 1 });
+  saveCartLocal();
+  alert("«" + name + "» savatchaga qo'shildi!");
+}
+
+function openCart() {
+  renderCart();
+  document.getElementById('cartModal').style.display = 'flex';
+}
+
+function changeCartQty(idx, delta) {
+  cart[idx].qty += delta;
+  if (cart[idx].qty <= 0) cart.splice(idx, 1);
+  saveCartLocal();
+  renderCart();
+}
+
+function renderCart() {
+  let box = document.getElementById('cartItemsBox');
+  let totBox = document.getElementById('cartTotalBox');
+  let form = document.getElementById('cartForm');
+
+  if (!cart.length) {
+    box.innerHTML = "Savatcha hozircha bo'sh.";
+    totBox.innerText = "";
+    form.style.display = "none";
+    return;
+  }
+  form.style.display = "block";
+  let sum = 0;
+  box.innerHTML = cart.map((c, i) => {
+    let rowSum = c.price * c.qty;
+    sum += rowSum;
+    return `<div class="cart-item"><div><b>${c.name}</b><br><small style="color:#64748b">${c.label} (${c.price.toLocaleString()} so'm)</small></div><div class="qty-box"><button class="qty-btn" onclick="changeCartQty(${i},-1)">-</button><b>${c.qty}</b><button class="qty-btn" onclick="changeCartQty(${i},1)">+</button></div></div>`;
+  }).join('');
+  totBox.innerText = "Jami summa: " + sum.toLocaleString() + " so'm";
+}
+
+async function submitCartOrder() {
   let name = document.getElementById('cName').value.trim();
   let phone = document.getElementById('cPhone').value.trim();
-  let qty = document.getElementById('cQty').value.trim();
   let addr = document.getElementById('cAddr').value.trim();
   if (!name || !phone) return alert("Ism va telefon raqamingizni yozing!");
+
+  let totalSum = cart.reduce((s, x) => s + (x.price * x.qty), 0);
+  let itemsText = cart.map(c => `${c.name} [${c.label}] x${c.qty}`).join('; ');
+
   let id = Date.now();
-  await cloudSave('orders', id, { id, item: selectedItem.name, type: selectedItem.type === 'ijara' ? 'Ijara' : 'Savdo', name, phone, qty, addr, time: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) });
-  ['cName','cPhone','cQty','cAddr'].forEach(i => document.getElementById(i).value = '');
-  closeModal(); alert("Buyurtmangiz adminga yuborildi!");
+  await cloudSave('orders', id, {
+    id,
+    item: itemsText,
+    type: 'Savatcha',
+    name,
+    phone,
+    qty: "Jami: " + totalSum.toLocaleString() + " so'm",
+    addr,
+    time: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})
+  });
+
+  cart = [];
+  saveCartLocal();
+  ['cName','cPhone','cAddr'].forEach(i => document.getElementById(i).value = '');
+  document.getElementById('cartModal').style.display = 'none';
+  alert("Buyurtmangiz qabul qilindi! Tez orada bog'lanamiz.");
 }
 
 function renderOrders() {
   let box = document.getElementById('admOrders');
   if (!db.orders.length) { box.innerHTML = "Buyurtmalar yo'q."; return; }
-  box.innerHTML = db.orders.map(o => `<div class="order-card"><b>[${o.type}] ${o.item}</b> (${o.time})<br>👤 ${o.name} | 📞 <a href="tel:${o.phone}">${o.phone}</a><br>📦 ${o.qty || '-'} | 📍 ${o.addr || '-'}<br><button class="btn btn-green" style="margin-top:6px;padding:6px" onclick="doneOrder(${o.id})">Yetkazildi</button></div>`).join('');
+  box.innerHTML = db.orders.map(o => `<div class="order-card"><b>[${o.type}] ${o.item}</b> (${o.time})<br>👤 ${o.name} | 📞 <a href="tel:${o.phone}">${o.phone}</a><br>💰 ${o.qty || '-'} | 📍 ${o.addr || '-'}<br><button class="btn btn-green" style="margin-top:6px;padding:6px" onclick="doneOrder(${o.id})">Yetkazildi</button></div>`).join('');
 }
 
 async function doneOrder(id) { await cloudDel('orders', id); }
@@ -356,7 +517,7 @@ function render() {
       ? `<div class="tariffs">⏱ 1 soatgacha: <b>${it.p1h.toLocaleString()} so'm</b><br>⏱ 3 soatgacha: <b>${it.p3h.toLocaleString()} so'm</b><br>📅 1 kunlik: <b>${it.p1d.toLocaleString()} so'm</b></div>`
       : `<div class="tariffs">💰 Narxi: <b>${it.price.toLocaleString()} so'm</b></div>`;
 
-    return `<div class="card">${it.img ? `<img src="${it.img}">` : `<div class="no-img">Kamfort</div>`}<div class="card-body">${badge}<div class="title">${it.name}</div>${priceHtml}${it.type === 'ijara' && busy ? `<div class="timer-box"><div style="font-size:12px">${isAdmin ? it.client : 'Ijarada'}</div><div class="timer-val" id="tm-${it.id}">${fmt(el)}</div><div id="sm-${it.id}" style="font-size:12px;margin-top:2px">Joriy hisob: <b>${curSum.toLocaleString()} so'm</b></div></div>` : ''}<div class="actions">${!broken ? `<button class="btn btn-primary" onclick="openOrder(${it.id})">Buyurtma berish</button>` : `<button class="btn btn-gray" disabled>Ta'mirda (Buyurtma yopiq)</button>`}${isAdmin && it.type === 'ijara' && !broken ? (!busy ? `<button class="btn btn-green" onclick="berdim(${it.id})">Berdim (Taymer)</button>` : `<button class="btn btn-red" onclick="qabulQildim(${it.id})">Qabul qildim</button>`) : ''}${isAdmin ? `<div class="row2">${it.type === 'ijara' ? `<button class="btn btn-warn" onclick="toggleBroken(${it.id})">${broken ? 'Tuzaldi (Bo‘sh)' : 'Buzuq'}</button>` : ''}<button class="btn btn-gray" style="width:100%" onclick="delItem(${it.id})">O'chirish</button></div>` : ''}</div></div></div>`;
+    return `<div class="card">${it.img ? `<img src="${it.img}">` : `<div class="no-img">Kamfort</div>`}<div class="card-body">${badge}<div class="title">${it.name}</div>${priceHtml}${it.type === 'ijara' && busy ? `<div class="timer-box"><div style="font-size:12px">${isAdmin ? it.client : 'Ijarada'}</div><div class="timer-val" id="tm-${it.id}">${fmt(el)}</div><div id="sm-${it.id}" style="font-size:12px;margin-top:2px">Joriy hisob: <b>${curSum.toLocaleString()} so'm</b></div></div>` : ''}<div class="actions">${!broken ? `<button class="btn btn-primary" onclick="addToCart(${it.id})">🛒 Savatchaga qo'shish</button>` : `<button class="btn btn-gray" disabled>Ta'mirda (Buyurtma yopiq)</button>`}${isAdmin && it.type === 'ijara' && !broken ? (!busy ? `<button class="btn btn-green" onclick="berdim(${it.id})">Berdim (Taymer)</button>` : `<button class="btn btn-red" onclick="qabulQildim(${it.id})">Qabul qildim</button>`) : ''}${isAdmin ? `<div class="row2">${it.type === 'ijara' ? `<button class="btn btn-warn" onclick="toggleBroken(${it.id})">${broken ? 'Tuzaldi (Bo‘sh)' : 'Buzuq'}</button>` : ''}<button class="btn btn-gray" style="width:100%" onclick="delItem(${it.id})">O'chirish</button></div>` : ''}</div></div></div>`;
   }).join('');
 }
 
@@ -388,6 +549,7 @@ async function importDB(e) {
   r.readAsText(e.target.files[0]);
 }
 
+updateCartBadge();
 syncCloud();
 </script>
 </body>
